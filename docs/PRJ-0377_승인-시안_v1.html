@@ -34,8 +34,9 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3,p,
 .bar{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px}.bar b{font-weight:600;margin-right:auto}.bar i{width:26px;height:26px;border-radius:6px;background:var(--act);display:grid;place-items:center}.bar i svg{width:16px;stroke:var(--onact);stroke-width:2.4;fill:none}.bar span{color:var(--m);font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;background:var(--p);border:1px solid var(--b);border-bottom-color:var(--b2);color:var(--t);white-space:nowrap}.btn.pri{background:var(--act);color:var(--onact);border-color:transparent;font-weight:600}
 .main{display:flex}.nav{display:none}.pc .nav{display:block;width:190px;flex:none;padding:4px 6px}.pc.edit .nav{display:none}
-.nav div,.tabs div{position:relative;display:flex;align-items:center;gap:14px;min-height:42px;padding:0 14px;border-radius:5px}.nav .on{background:var(--sub)}.nav .on::before{content:"";position:absolute;left:0;height:18px;width:3px;border-radius:3px;background:var(--act)}.nav svg,.tabs svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.on svg{color:var(--act)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 8px;background:var(--mica);border-top:1px solid var(--b)}.pc .tabs{display:none}.tabs div{flex-direction:column;justify-content:center;gap:2px;min-height:54px;font-size:13px;color:var(--m)}.tabs .on{color:var(--s);font-weight:600;background:var(--sub)}
+.app .nav button,.app .tabs button{border:0;background:none;color:inherit;text-align:left;width:100%;position:relative;display:flex;align-items:center;gap:14px;min-height:42px;padding:0 14px;border-radius:5px}.app .nav .on{background:var(--sub)}.nav .on::before{content:"";position:absolute;left:0;height:18px;width:3px;border-radius:3px;background:var(--act)}.nav svg,.tabs svg{width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.on svg{color:var(--act)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 8px;background:var(--mica);border-top:1px solid var(--b)}.pc .tabs{display:none}.app .tabs button{flex-direction:column;justify-content:center;gap:2px;min-height:54px;font-size:13px;color:var(--m)}.app .tabs .on{color:var(--s);font-weight:600;background:var(--sub)}
+#say{margin:0;padding:12px 16px;background:var(--s);color:var(--p);font-size:15px;text-align:center}.pc #say{order:-1}.pc{display:flex;flex-direction:column}
 .dash{flex:1;background:var(--c);border-top:1px solid var(--b);border-radius:8px 8px 0 0;padding:16px;display:grid;gap:14px;align-content:start}.phone .dash{padding:12px}.pc .dash{border-left:1px solid var(--b);border-radius:8px 0 0 0;padding:22px 26px}
 .card{background:var(--p);border:1px solid var(--b);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.035)}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 6px;text-align:center}.facts div{padding-inline:4px}.facts div+div{border-left:1px solid var(--b)}.facts dt{font-size:13px;color:var(--m)}.facts dd{font-size:24px;font-weight:600;line-height:1.3;white-space:nowrap}.phone .facts dd{font-size:20px}.flt{border-color:var(--act)}
@@ -70,7 +71,7 @@ details{border-top:1px solid var(--b)}summary{display:flex;align-items:center;mi
 <div class="main"><nav class="nav" id="nav" aria-label="보고서 쪽"></nav>
 <div class="dash"><div id="fbar"></div><dl class="card facts" id="stats"></dl><section class="sb" id="sb" aria-label="SIGNALBOARD 차트"></section><section class="card br" id="br" aria-label="지점별 주문"></section></div>
 <aside class="opt" id="opt" aria-label="차트 설정" hidden></aside></div>
-<div class="tabs" id="tabs"></div>
+<div class="tabs" id="tabs"></div><p id="say" role="status" hidden></p>
 </div></div></div>
 <style>
 .sec{padding-block:40px 0}.sec:last-of-type{padding-bottom:56px}.sec h2{margin-bottom:12px}.sec>p{max-width:68ch;margin-bottom:12px;color:var(--soft)}
@@ -119,7 +120,7 @@ const GR={ko:['시간 흐름','벗어난 정도','반복과 분포'],en:['Over t
 const DESC={ko:{line:'시간에 따라 어떻게 변했는지 봅니다.',area:'값의 크기를 면으로 봅니다.',step:'값이 바뀐 순간을 또렷하게 봅니다.',bar:'측정 한 번을 막대 하나로 봅니다.',dot:'측정값이 얼마나 흩어졌는지 봅니다.',range:'한 시간마다 최저값부터 최고값까지, 점은 평균입니다.',diff:'0이 기준입니다. 위로 올라간 막대가 기준을 넘은 값입니다.',cum:'기준을 벗어난 시간을 차례로 더한 값(분)입니다.',gauge:'오늘 가장 높았던 때가 기준의 몇 배인지 봅니다.',strip:'날짜마다 언제 벗어났는지 나란히 비교합니다.',hist:'어떤 값이 몇 번 나왔는지 셉니다.'},
 en:{line:'How the value changed over time.',area:'The same trend, shown as volume.',step:'Shows exactly when the value changed.',bar:'One bar per sample.',dot:'How scattered the samples are.',range:'Lowest to highest per hour. The dot is the average.',diff:'Zero is the baseline. Bars above it exceeded it.',cum:'Running total of minutes above baseline.',gauge:'Today\'s highest point relative to baseline.',strip:'Compare when each day went above baseline.',hist:'How often each value occurred.'}};
 const DAYS={ko:['월','화','수','목','오늘'],en:['Mon','Tue','Wed','Thu','Today']};
-const T={ko:{obs:'측정값',base:'기준값',over:'벗어난 값',up:'계속 오르는 중',edit:'편집',back:'보기',editing:'보고서 편집',dash:'주문 처리 보고서',all:'전체 보기',only:c=>`${c.a}~${c.b}만 보는 중`,pages:['주문 처리','지점','월간 요약'],when:'시간',dur:'이어진 시간',peak:'최고값',diff:'차이',ratio:'기준 대비',min:'분',times:'배',cntu:'회',
+const T={ko:{obs:'측정값',base:'기준값',over:'벗어난 값',up:'계속 오르는 중',edit:'편집',back:'보기',editing:'보고서 편집',dash:'주문 처리 보고서',other:'파워BI 보고서의 다른 쪽이에요. 이 시안에는 ‘주문 처리’만 들어 있어요.',here:'지금 보고 있는 쪽이에요.',all:'전체 보기',only:c=>`${c.a}~${c.b}만 보는 중`,pages:['주문 처리','지점','월간 요약'],when:'시간',dur:'이어진 시간',peak:'최고값',diff:'차이',ratio:'기준 대비',min:'분',times:'배',cntu:'회',
 h:n=>`기준을 벗어난 구간이 <em>${n}개</em> 있어요`,calm:'기준을 벗어난 구간이 없어요',p:c=>`가장 컸던 때는 ${c.a}~${c.b}, 기준의 ${c.x}배였어요.`,chk:'주문 처리 시간, 09:00~15:30, 측정 79회',copy:'보고용 문장 복사',done:'복사했어요',
 f:['벗어난 구간','벗어난 시간','최고 배수'],r:['주문 건수','실패 주문','평균 처리 시간'],br:'지점별 주문',tabs:['구간','차트','색'],otabs:['데이터 넣기','서식'],none:'벗어난 구간이 없어요',tbl:'숫자를 표로 보기',th:['시간','최저','평균','최고','벗어남'],
 rep:c=>`${c.a}~${c.b}(${c.d}분) 주문 처리 시간이 기준 ${c.base}ms를 넘었고, 최고 ${c.peak}ms로 기준의 ${c.x}배였습니다.`,
@@ -128,7 +129,7 @@ rise:u=>[`${u.a}부터 ${u.d}분째 계속 올랐어요`,`${u.v0}ms에서 ${u.v1
 heat:(a,b,n)=>n>1?`최근 5일 중 ${n}일, ${a}~${b}에 기준을 넘었습니다. 숫자는 기준의 몇 배인지입니다.`:'같은 시간대에 반복해서 벗어난 날이 없습니다. 숫자는 기준의 몇 배인지입니다.',
 nobase:['기준값이 없어요','보고서 편집에서 기준값 칸에 항목을 넣거나 숫자로 정해 주세요. 임의로 만들지 않아요.','기준 입력하기'],few:['비교하기에 데이터가 부족해요','측정값이 3개뿐이에요. 보고서에서 조회 기간을 늘려 주세요.'],empty:['받은 데이터가 없어요','보고서의 필터나 조회 기간을 확인해 주세요.'],
 wells:['시간','측정값','기준값','구분 (선택)'],wv:['측정시각','처리시간(ms)','기준(ms)','지점'],drop:'여기에 항목 추가',del:'빼기',put:'넣기',m:'기준 정하는 방법',band:'시간대별 기준 (데이터에 포함)',fix:'숫자 하나로',lim:'기준값',minl:'몇 번 연속 넘으면 표시할까요',l:'차트 언어',cnt:'번',riseo:'계속 오르는 신호 보이기'},
-en:{obs:'Observed',base:'Baseline',over:'Above baseline',up:'Rising steadily',edit:'Edit',back:'View',editing:'Edit report',dash:'Order report',all:'Show all',only:c=>`Showing ${c.a}–${c.b} only`,pages:['Orders','Branches','Monthly'],when:'Time',dur:'Duration',peak:'Peak',diff:'Difference',ratio:'Vs. baseline',min:' min',times:'×',cntu:'',
+en:{obs:'Observed',base:'Baseline',over:'Above baseline',up:'Rising steadily',edit:'Edit',back:'View',editing:'Edit report',dash:'Order report',other:'Another page of the Power BI report. This mockup only includes Orders.',here:'You are on this page.',all:'Show all',only:c=>`Showing ${c.a}–${c.b} only`,pages:['Orders','Branches','Monthly'],when:'Time',dur:'Duration',peak:'Peak',diff:'Difference',ratio:'Vs. baseline',min:' min',times:'×',cntu:'',
 h:n=>`<em>${n}</em> interval${n>1?'s':''} above baseline`,calm:'No intervals above baseline',p:c=>`The largest was ${c.a}–${c.b}, at ${c.x}× baseline.`,chk:'Order latency, 09:00–15:30, 79 samples',copy:'Copy report text',done:'Copied',
 f:['Intervals','Time above','Peak ratio'],r:['Orders','Failed','Avg. latency'],br:'Orders by branch',tabs:['Intervals','Charts','Colors'],otabs:['Add data','Format'],none:'No intervals above baseline',tbl:'View as table',th:['Hour','Low','Avg','High','Above'],
 rep:c=>`Order latency exceeded the ${c.base} ms baseline from ${c.a} to ${c.b} (${c.d} min), peaking at ${c.peak} ms (${c.x}× baseline).`,
@@ -147,6 +148,7 @@ const BR=[['강남',.31],['판교',.24],['부산',.19],['대구',.15],['광주',
 let V=[],C=[],O=[],D=[],U=[];
 /* 좁은 화면에서는 고른 결과가 보이게 차트로 올라간다 */
 const show=()=>{if(S.size!=='pc')$('ct').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+let sayT;const say=x=>{const m=$('say');m.textContent=x;m.hidden=false;fit();clearTimeout(sayT);sayT=setTimeout(()=>{m.hidden=true;fit()},3500)};
 const isMsg=()=>Array.isArray(T[S.lang][S.state]),free=()=>S.state==='free';
 function paint(){A.className='app '+S.size+' '+S.theme+(S.edit?' edit':'');const c=TH[S.color][S.theme==='dark'?2:3];['--blue','--org','--red','--p','--c'].forEach((k,i)=>$('sb').style.setProperty(k,c[i]));$('sb').style.setProperty('--band','color-mix(in srgb,'+c[2]+' 16%,transparent)')}
 /* 보고서의 다른 숫자 (예시). 구간을 고르면 그 시간 것만 */
@@ -160,7 +162,8 @@ function render(){
  D=HUMP.map((_,d)=>day(d,d===4&&S.state==='calm'));V=D[4];C=find(V);O=mark(C);U=S.rise?rises(V):[];
  const big=C.reduce((m,c,i)=>!C[m]||c.r>C[m].r?i:m,0);if(S.sel==null||!C[S.sel])S.sel=C.length?big:null;if(isMsg()||!C[S.flt])S.flt=null;const c=C[S.sel],B=C[big];report();
  $('bar').innerHTML=`<i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M10 16V4M16 16v-5"/></svg></i><b>${S.edit?t.editing:t.dash}</b>${S.edit?`<button class="btn" id="back">${t.back}</button>`:`<span>09:00~15:30</span>${S.size==='pc'?`<button class="btn" id="edit">${t.edit}</button>`:''}`}`;
- $('nav').innerHTML=$('tabs').innerHTML=t.pages.map((x,i)=>`<div${i?'':' class="on"'}>${IC[i]}<span>${x}</span></div>`).join('');
+ $('say').hidden=true;$('nav').innerHTML=$('tabs').innerHTML=t.pages.map((x,i)=>`<button${i?'':' class="on"'}>${IC[i]}<span>${x}</span></button>`).join('');
+ document.querySelectorAll('#nav button,#tabs button').forEach(b=>b.onclick=()=>say(b.className?t.here:t.other));
  let h;if(isMsg()){const m=t[S.state];h=`<div class="blank"><b>${m[0]}</b><p>${m[1]}</p>${m[2]&&S.size==='pc'?`<button class="btn pri" id="fixbase">${m[2]}</button>`:''}</div>`}
  else{const tot=C.reduce((a,q)=>a+q.d,0),up=U[0]&&t.rise(U[0]);let P;
   if(S.tab==='iv'){if(!c)P=`<p class="blank">${t.none}</p>`;else{const g=BR.map((x,i)=>BF[S.sel%4][i]-x[1]),w=g.indexOf(Math.max(...g)),y=t.why(BR[w][0],Math.round(BR[w][1]*100),Math.round(BF[S.sel%4][w]*100));

@@ -21,13 +21,13 @@ function view(o) {
   return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: o.more ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline")] } }];
 }
 function measure() {
-  if (!last?.auto) return;
+  if (!last?.auto || !innerWidth) return;
   const el = box.firstElementChild; if (!el) return;
   const end = el.lastElementChild.getBoundingClientRect().bottom + el.scrollTop + parseFloat(getComputedStyle(el).paddingBottom);
   send({ type: "height", height: Math.ceil(end) });
 }
 function draw() {
-  if (!last) return;
+  if (!last || !innerWidth) return; // 다른 메뉴를 보는 동안에는 그리지 않는다
   const make = JSON.stringify([last.locale, last.contrast]);
   if (!visual || visual.made !== make) {
     visual?.it.destroy(); strings = last.strings;

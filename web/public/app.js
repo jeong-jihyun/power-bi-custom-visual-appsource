@@ -44,5 +44,21 @@ addEventListener("message", (e) => {
 });
 $("text").value = SAMPLES[0][2](); chips(); shape(); load($("text").value);
 frame.src = "host.html";
-const seen = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.hash === "#" + x.target.id)); }), { rootMargin: "-45% 0px -50%" });
-document.querySelectorAll("section").forEach((s) => seen.observe(s));
+// 메뉴마다 화면을 바꾼다. 주소에 남으므로 새로고침과 뒤로 가기도 된다.
+const views = [...document.querySelectorAll("[data-view]")];
+history.scrollRestoration = "manual";
+function go() {
+  const id = views.find((v) => "#" + v.dataset.view === location.hash)?.dataset.view ?? "try";
+  views.forEach((v) => (v.hidden = v.dataset.view !== id));
+  document.querySelectorAll("nav a").forEach((a) => { const on = a.hash === "#" + id; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  // 시안은 들어올 때 새로 연다. 숨은 채로 두면 폭을 0으로 재서 잘못 그린다.
+  $("plan").replaceChildren(...(id === "plan" ? [mockup()] : []));
+  scrollTo(0, 0);
+}
+function mockup() {
+  const f = Object.assign(document.createElement("iframe"), { src: "prototype.html", title: "완성 시안" });
+  f.onload = () => { const b = f.contentDocument.body, fit = () => { if (b.offsetHeight > 100) f.style.height = b.offsetHeight + "px"; }; new ResizeObserver(fit).observe(b); fit(); };
+  return f;
+}
+document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => scrollTo(0, 0)));
+addEventListener("hashchange", go); go();
