@@ -24,3 +24,4 @@ jobs:
         run: |
           pip install -q playwright && playwright install --with-deps chromium
           python3 web/test/check.py
+          python3 web/test/gallery.py
