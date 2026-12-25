@@ -78,3 +78,11 @@ export function thin(points: Point[], width: number): Point[] {
   }
   return out;
 }
+
+/** 세로축 글자가 너무 길면(열 몇 자리 숫자) 축에서만 1,600조, 1.6B처럼 줄여 쓴다. 단위 기호는 남긴다. */
+export function axisFormat(format: (n: number) => string, values: number[], locale: string, room = 86): (n: number) => string {
+  if (values.every((v) => textW(format(v), 12) <= room)) return format;
+  const f = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 2 });
+  const short = (v: number) => { const s = format(v); return `${/^[^\d\-−.]*/.exec(s)![0]}${f.format(v)}${/[^\d.]*$/.exec(s)![0]}`; };
+  return new Set(values.map(short)).size === values.length && values.every((v) => textW(short(v), 12) < textW(format(v), 12)) ? short : format;
+}

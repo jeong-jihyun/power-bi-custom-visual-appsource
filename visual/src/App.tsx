@@ -6,6 +6,7 @@ import { Data, light } from "./pen";
 import { span, timeLabel } from "./draw";
 import { find, type Interval } from "./find";
 import { merge, type Part } from "./groups";
+import { marked, PAID, type Access } from "./paid";
 import type { Column, Received } from "./receive";
 import { TEXT, type Lang } from "./text";
 import { colors, THEME_IDS, THEMES, type ThemeId } from "./themes";
@@ -25,6 +26,7 @@ export interface AppProps {
   /** 몇 번 연속 넘어야 구간으로 볼지, 처음 보일 차트, 오르는 신호를 보일지 */
   min: number; first: string; rise: boolean;
   /** 파워BI가 다 보내지 못한 데이터가 남아 있음 */
+  /** 구독이 없으면 유료 기능에 '미리보기' 표시를 넣는다. 지금은 유료 기능이 없다. */ access?: Access; paid?: ReadonlySet<string>; /** 유료 기능을 골랐을 때 파워BI의 구매 안내를 띄운다 */ onPaid?: () => void;
   more?: boolean; /** 파워BI에서 나머지를 더 받고 있음 */ loading?: boolean;
 }
 const NONE: Part[] = [];
@@ -45,7 +47,7 @@ async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
-export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size: onlySize, onFilter, cleared = 0, width: fullW, height: fullH, lang, theme: theme0, back: back0, own, scale, thick, title, show, onSave, format, contrast, more, loading, min, first, rise }: AppProps) {
+export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size: onlySize, onFilter, cleared = 0, width: fullW, height: fullH, lang, theme: theme0, back: back0, own, scale, thick, title, show, onSave, format, contrast, more, loading, min, first, rise, access = "all", paid = PAID, onPaid }: AppProps) {
   const t = TEXT[lang], n = (x: number) => x.toLocaleString(lang === "ko" ? "ko-KR" : "en-US");
   // 크기를 키우면 그만큼 좁은 화면으로 보고 배치한 뒤 통째로 늘린다. 그래서 글자가 겹치거나 잘리지 않는다.
   const width = Math.floor(fullW / scale), height = Math.floor(fullH / scale);
@@ -55,6 +57,8 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
   const size = width < 620 ? "phone" : width < 1000 ? "fold" : "pc", tiny = height < 300 || width < 240;
   const [copied, setCopied] = useState<"" | "ok" | "manual">(""), [tab, setTab] = useState<Tab>("iv"), [kind, setKind] = useState(known(first)), [group, setGroup] = useState<Group | "all">("time"), [word, setWord] = useState(""), [pick, setPick] = useState<number | null>(null);
   const box = useRef<HTMLTextAreaElement>(null), head = useRef<HTMLHeadingElement>(null);
+  const wanted = useRef("");
+  useEffect(() => { const now0 = `${kind} ${themeId}`; if (wanted.current === now0 || !marked(access, [`chart:${kind}`, `theme:${themeId}`], paid)) return; wanted.current = now0; onPaid?.(); }, [access, kind, themeId, paid, onPaid]);
   const [see, setSee] = useState<string | null>(null), [filtered, setFiltered] = useState(false);
   const finds = useMemo(() => parts.map((p) => find(p.data.points, min, false)), [parts, min]);
   // 처음에는 가장 크게 벗어난 구분을 보여 준다. 서로 다른 구분을 마음대로 더하지 않는다.
@@ -95,9 +99,11 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
   const label = `${data.value?.name}. ${t.summary(n(count), format(sum.lo), format(sum.hi))}`;
   const select = (i: number) => { const q = intervals[i]; setPick(q.from); setTab("iv"); if (onFilter) { onFilter({ from: q.from, to: q.to, group: now.startsWith("=") ? now.slice(1) : null }); setFiltered(true); } };
   const release = () => { onFilter?.(null); setFiltered(false); };
-  const chart = (h: number) => (BASIC.has(kind)
+  const trial = marked(access, [`chart:${kind}`, `theme:${themeId}`], paid);
+  const body = (h: number) => (BASIC.has(kind)
     ? <TimeChart key={kind} {...{ points, found, hasBase, format, t, label }} kind={kind as Kind} selected={sel} onSelect={select} compact={tiny} caption={(ms) => (show.note ? t.rangeD(lasting(ms)) : "")} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />
     : <MoreChart key={kind} {...{ t, label, thick }} plain={!show.note} id={kind} data={shape} selected={sel} onSelect={select} compact={tiny} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />);
+  const chart = (h: number) => (trial ? <div className="trial">{body(h)}<span aria-hidden="true">{t.trial}</span></div> : body(h));
   // 아주 작게 놓으면 차트만 보여 준다
   if (tiny) return <div className={root} style={style} data-status={status} data-look={themeId}>{chart(Math.max(70, height - 6))}</div>;
 

@@ -69,5 +69,13 @@ with sync_playwright() as p:
     if shots: f.locator(".sbd").screenshot(path=shots / "huge.png")
     g.click("#samples [data-id=ok]"); g.wait_for_timeout(300)
     if f.locator(".note").count(): bad.append("안내가 남음")
+    # 판매처 심사에서 넣어 보는 데이터: 16자리 숫자, 음수, 글자, 빈 값
+    row = lambda v: "측정시각\t값\t기준\n" + "\n".join(f"2026-12-25 {9 + i // 12:02}:{i % 12 * 5:02}\t{v(i)[0]}\t{v(i)[1]}" for i in range(60))
+    for name, v, want in (("16자리", lambda i: (1234567890123456 + i % 20 * 10 ** 13, 1300000000000000), "ready"), ("음수", lambda i: (-100 + i % 20, -85), "ready"), ("글자", lambda i: ("abc", 5), "no-value"), ("빈 값", lambda i: ("" if i % 7 == 0 else i, 40), "ready")):
+        g.fill("#text", row(v)); g.wait_for_timeout(400); got = f.locator(".sbd").get_attribute("data-status")
+        if got != want or f.locator(".sbd").evaluate("e => e.scrollWidth > e.clientWidth + 1"): bad.append(f"심사 데이터 {name} {got}")
+        if name == "16자리":
+            f.locator("[data-tab=ch]").click(); f.locator("[data-group=time]").click(); f.locator("[data-chart=line]").click(); x = f.locator(".pre svg text[text-anchor=end]").all_text_contents()
+            if not any("조" in t for t in x): bad.append(f"긴 숫자 축 {x[:3]}")
     b.close()
 print("눌러도 말풍선이 없는 차트:", sorted(i for i, k in none.items() if k == 5)); print("\n".join(bad[:60]) or "손, 키보드, 많은 데이터 PASS"); sys.exit(bool(bad))

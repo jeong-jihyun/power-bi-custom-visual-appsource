@@ -61,14 +61,7 @@ function go() {
   const id = views.find((v) => "#" + v.dataset.view === location.hash)?.dataset.view ?? "try";
   views.forEach((v) => (v.hidden = v.dataset.view !== id));
   document.querySelectorAll("nav a").forEach((a) => { const on = a.hash === "#" + id; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-  // 시안은 들어올 때 새로 연다. 숨은 채로 두면 폭을 0으로 재서 잘못 그린다.
-  $("mockup").replaceChildren(...(id === "plan" ? [mockup()] : []));
   scrollTo(0, 0);
-}
-function mockup() {
-  const f = Object.assign(document.createElement("iframe"), { src: "prototype.html", title: "완성 시안" });
-  f.onload = () => { const b = f.contentDocument.body, fit = () => { if (b.offsetHeight > 100) f.style.height = b.offsetHeight + "px"; }; new ResizeObserver(fit).observe(b); fit(); };
-  return f;
 }
 document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => scrollTo(0, 0)));
 addEventListener("hashchange", go); go();

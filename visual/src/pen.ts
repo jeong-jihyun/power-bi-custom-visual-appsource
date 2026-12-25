@@ -1,5 +1,5 @@
 // 차트 87종이 함께 쓰는 그리기 도구. 받은 데이터를 묶고(시간 칸, 되풀이되는 줄), 글자는 겹치면 스스로 뺀다.
-import { day0, niceStep, textW, thin, ticks, timeLabel, timeTicks } from "./draw";
+import { axisFormat, day0, niceStep, textW, thin, ticks, timeLabel, timeTicks } from "./draw";
 import type { Found, Interval } from "./find";
 import type { Point } from "./receive";
 
@@ -181,7 +181,7 @@ export class Pen {
 
   // 축
   yAxis(lo: number, hi: number, o: { n?: number; fmt?: (n: number) => string; t?: number; b?: number } = {}) {
-    const fm = o.fmt ?? this.fmt, a = ticks(lo, hi, o.n ?? (this.h < 200 ? 2 : 4)), y0 = a[0], y1 = a[a.length - 1];
+    const a = ticks(lo, hi, o.n ?? (this.h < 200 ? 2 : 4)), fm = o.fmt ?? axisFormat(this.fmt, a, this.d.i.ko ? "ko-KR" : "en-US"), y0 = a[0], y1 = a[a.length - 1];
     this.frame(Math.min(this.w * 0.35, mx(a.map((v) => textW(fm(v), 12))) + 12), 8, o.t ?? 12, o.b ?? 26);
     const Y = (v: number) => this.t + (1 - (v - y0) / (y1 - y0)) * this.ph;
     for (const v of a) { this.line(this.l, Y(v), this.w - this.r, Y(v), v === y0 ? GY : GL); this.text(this.l - 7, Y(v) + 4, fm(v), "end"); }

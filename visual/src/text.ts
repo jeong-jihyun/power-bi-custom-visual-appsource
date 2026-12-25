@@ -4,6 +4,7 @@ type Msg = [title: string, body: string];
 
 export const TEXT = {
   ko: {
+    locale: "ko-KR", trial: "미리보기", trialWhy: "이 기능은 구독이 있으면 표시 없이 쓸 수 있어요.",
     got: (n: string) => [`데이터 `, `${n}개`, `를 받았어요`] as const,
     range: (a: string, b: string) => `${a}부터 ${b}까지`,
     copy: "받은 표 복사", copied: "복사했어요", manual: "자동 복사가 막혀 있어요. 아래 글자를 길게 누르거나 Ctrl+C로 복사해 주세요.",
@@ -37,6 +38,7 @@ export const TEXT = {
     } as Record<Exclude<Status, "ready">, Msg>,
   },
   en: {
+    locale: "en-US", trial: "Preview", trialWhy: "With a subscription this feature appears without the preview mark.",
     got: (n: string) => [`Received `, n, ` data points`] as const,
     range: (a: string, b: string) => `${a} to ${b}`,
     copy: "Copy data as table", copied: "Copied", manual: "Automatic copy is blocked. Select the text below and copy it with Ctrl+C.",

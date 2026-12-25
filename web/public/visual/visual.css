@@ -350,6 +350,22 @@
 .sbd .tip strong {
   font-weight: 600;
 }
+.sbd .trial {
+  position: relative;
+  overflow: hidden;
+}
+.sbd .trial > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--t);
+  opacity: 0.16;
+  transform: rotate(-18deg);
+}
 .sbd .warnbox,
 .sbd .note {
   margin: 0 14px 14px;

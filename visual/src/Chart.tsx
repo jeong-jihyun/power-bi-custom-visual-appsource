@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { buckets, span, textW, thin, ticks, timeLabel, timeTicks } from "./draw";
+import { axisFormat, buckets, span, textW, thin, ticks, timeLabel, timeTicks } from "./draw";
 import type { Found } from "./find";
 import type { Point } from "./receive";
 import type { TEXT } from "./text";
@@ -22,7 +22,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
     const yt = ticks(zero ? Math.min(0, lo) : lo, zero ? Math.max(0, hi) : hi, h < 200 ? 2 : 4);
     const y0 = yt[0], y1 = yt[yt.length - 1], t0 = points[0].t, t1 = points[points.length - 1].t;
     const marks = !compact && kind !== "range" && (found.intervals.length > 0 || found.rises.length > 0);
-    const left = Math.max(...yt.map((v) => textW(format(v), 12))) + 12, right = 8, top = marks ? 30 : kind === "range" && !compact ? 24 : 10, bottom = 26, pw = w - left - right, ph = h - top - bottom;
+    const axis = axisFormat(format, yt, t.locale), left = Math.max(...yt.map((v) => textW(axis(v), 12))) + 12, right = 8, top = marks ? 30 : kind === "range" && !compact ? 24 : 10, bottom = 26, pw = w - left - right, ph = h - top - bottom;
     const gap = points.length > 1 ? pw / (points.length - 1) : pw, bw = Math.max(1, Math.min(18, gap * 0.7)), inset = kind === "bar" ? Math.min(bw / 2 + 1, 10) : 0;
     const X = (x: number) => (t1 === t0 ? left + pw / 2 : left + inset + ((x - t0) / (t1 - t0)) * (pw - 2 * inset)), Y = (v: number) => top + (1 - (v - y0) / (y1 - y0)) * ph;
     const name = timeLabel(t0, t1), xt = timeTicks(t0, t1, Math.max(2, Math.floor(pw / 78))), step = xt.length > 1 ? xt[1] - xt[0] : 0;
@@ -72,9 +72,9 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
       const c = left + (pw / bk.list.length) * (k + 0.5), half = textW(format(v), 12) / 2 + 3;
       if (used.every(([a, b]) => c + half < a || c - half > b) && c + half <= w && c - half >= left - 4) { used.push([c - half, c + half]); tags.add(k); }
     });
-    return { tags, yt, left, right, top, pw, ph, X, Y, line, fill, calm, over, dots, base, name, xt, step, marks, taken, nums, bk };
+    return { tags, yt, axis, left, right, top, pw, ph, X, Y, line, fill, calm, over, dots, base, name, xt, step, marks, taken, nums, bk };
   }, [kind, points, found, hasBase, w, h, compact, format, selected]);
-  const { yt, left, right, top, pw, ph, X, Y, name, bk } = plan;
+  const { yt, axis, left, right, top, pw, ph, X, Y, name, bk } = plan;
 
   const count = bk ? bk.list.length : points.length, slot = bk ? pw / count : 0, BX = (i: number) => left + slot * (i + 0.5);
   const move = (i: number) => setAt(Math.max(0, Math.min(count - 1, i)));
@@ -105,7 +105,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
   return (
     <div className="plot" tabIndex={0} role="group" aria-label={`${label} ${t.keys}`} onKeyDown={keys} onBlur={() => setAt(null)}>
       <svg width={w} height={h} aria-hidden="true" data-kind={kind} onPointerMove={(e) => move(near(e))} onPointerDown={press} onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}>
-        {yt.map((v) => <g key={v}><line x1={left} x2={w - right} y1={Y(v)} y2={Y(v)} className={v === yt[0] ? "base" : "grid"} /><text x={left - 8} y={Y(v) + 4} textAnchor="end">{format(v)}</text></g>)}
+        {yt.map((v) => <g key={v}><line x1={left} x2={w - right} y1={Y(v)} y2={Y(v)} className={v === yt[0] ? "base" : "grid"} /><text x={left - 8} y={Y(v) + 4} textAnchor="end">{axis(v)}</text></g>)}
         {!bk && found.rises.slice(-60).map((r) => <rect key={r.from} x={X(r.from)} width={Math.max(2, X(r.to) - X(r.from))} y={top} height={ph} className="rise" />)}
         {!bk && found.intervals.slice(0, 1500).map((q, k) => <rect key={q.from} x={X(q.from) - 3} width={X(q.to) - X(q.from) + 6} y={top} height={ph} className={k === selected ? "zone on" : "zone"} />)}
         {plan.fill && <path d={plan.fill} className="fill" />}

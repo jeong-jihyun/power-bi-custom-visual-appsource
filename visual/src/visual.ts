@@ -7,6 +7,8 @@ import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
 import { App, type Contrast } from "./App";
 import { parts, sizes, type Part } from "./groups";
 import { groupOf, readInput, sameInput } from "./input";
+import { askAccess, type Access } from "./paid";
+import { TEXT } from "./text";
 import { receive, toTime, type Input, type Received } from "./receive";
 import { Settings, tidy } from "./settings";
 import { isTheme } from "./themes";
@@ -36,6 +38,7 @@ export class Visual implements IVisual {
   private settings = new Settings();
   private last?: VisualUpdateOptions;
   private cleared = 0;
+  private access: Access = "all";
   /** 마지막으로 계산한 것. 같은 데이터가 다시 오면 그대로 쓴다. */
   private kept?: { input: Input; /** 이어 받으면 같은 묶음이 길어질 수 있어 줄 수도 기억한다 */ rows: number; fixed: number | null; locale: string; data: Received; groups?: Part[]; size?: Map<number, number>; format: (n: number) => string };
 
@@ -47,6 +50,7 @@ export class Visual implements IVisual {
     this.menu = this.host.createSelectionManager();
     // 책갈피나 보고서의 다른 곳에서 선택이 풀리면 화면의 표시도 지운다
     this.menu.registerOnSelectCallback((ids) => { if (!ids.length && this.last) { this.cleared++; this.update(this.last); } });
+    void askAccess(this.host.licenseManager).then((a) => { if (a !== this.access) { this.access = a; if (this.last) this.update(this.last); } });
     options.element.addEventListener("contextmenu", (e) => {
       this.menu.showContextMenu({}, { x: e.clientX, y: e.clientY });
       e.preventDefault();
@@ -96,7 +100,7 @@ export class Visual implements IVisual {
         onSave: edit ? (object, properties) => this.host.persistProperties({ merge: [{ objectName: object, properties, selector: null as unknown as powerbi.data.Selector }] }) : undefined,
         format,
         min: Number(baseline.min.value.value) || 2, first: String(view.chart.value.value), rise: view.rise.value,
-        more: left && !loading, loading,
+        more: left && !loading, loading, access: this.access, onPaid: () => { void this.host.licenseManager?.notifyFeatureBlocked(TEXT[picked === "auto" ? (locale.toLowerCase().startsWith("ko") ? "ko" : "en") : picked as "ko" | "en"].trialWhy); },
       })));
       this.host.eventService.renderingFinished(options);
     } catch (e) {
