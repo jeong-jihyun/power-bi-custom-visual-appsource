@@ -91,6 +91,28 @@
           "type": {
             "numeric": true
           }
+        },
+        "min": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "1",
+                "displayName": "1"
+              },
+              {
+                "value": "2",
+                "displayName": "2"
+              },
+              {
+                "value": "3",
+                "displayName": "3"
+              },
+              {
+                "value": "5",
+                "displayName": "5"
+              }
+            ]
+          }
         }
       }
     },
@@ -129,6 +151,47 @@
                 "displayName": "English"
               }
             ]
+          }
+        },
+        "chart": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "line",
+                "displayName": "Line",
+                "displayNameKey": "C_line"
+              },
+              {
+                "value": "area",
+                "displayName": "Area",
+                "displayNameKey": "C_area"
+              },
+              {
+                "value": "step",
+                "displayName": "Step",
+                "displayNameKey": "C_step"
+              },
+              {
+                "value": "bar",
+                "displayName": "Bars",
+                "displayNameKey": "C_bar"
+              },
+              {
+                "value": "dot",
+                "displayName": "Points",
+                "displayNameKey": "C_dot"
+              },
+              {
+                "value": "range",
+                "displayName": "Range by time",
+                "displayNameKey": "C_range"
+              }
+            ]
+          }
+        },
+        "rise": {
+          "type": {
+            "bool": true
           }
         }
       }

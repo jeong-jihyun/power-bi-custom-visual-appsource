@@ -13,6 +13,7 @@
   --org: #b85414;
   --red: #b3261e;
   --warn: #fff4ce;
+  --sub: rgba(0, 20, 60, 0.045);
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -41,6 +42,7 @@
   --org: #e08a50;
   --red: #ff99a4;
   --warn: #433519;
+  --sub: rgba(255, 255, 255, 0.06);
 }
 .sbd.phone {
   padding: 10px;
@@ -106,6 +108,9 @@
 .sbd .hero em {
   font-style: normal;
   color: var(--act);
+}
+.sbd .hero em.bad {
+  color: var(--red);
 }
 .sbd .hero p {
   color: var(--m);
@@ -213,6 +218,22 @@
 .sbd .key .ba {
   border-top: 2px dashed var(--org);
 }
+.sbd .key .sq {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--blue);
+}
+.sbd .key .sq.hot {
+  background: var(--red);
+}
+.sbd .key .tri {
+  width: 0;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 9px solid var(--org);
+}
 .sbd .plot {
   position: relative;
   margin: 6px 8px 8px;
@@ -259,6 +280,40 @@
   stroke: var(--p);
   stroke-width: 2;
 }
+.sbd .hot {
+  fill: var(--red);
+}
+.sbd .hole {
+  fill: var(--p);
+}
+.sbd .up {
+  fill: var(--org);
+}
+.sbd .rise {
+  fill: var(--org);
+  opacity: 0.14;
+}
+.sbd .fill {
+  fill: var(--blue);
+  opacity: 0.26;
+}
+.sbd .zone {
+  fill: color-mix(in srgb, var(--red) 16%, transparent);
+  cursor: pointer;
+}
+.sbd .zone.on {
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+.sbd svg .no {
+  fill: var(--p);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sbd svg .val {
+  fill: var(--t);
+  font-weight: 600;
+}
 .sbd .tip {
   position: absolute;
   z-index: 1;
@@ -291,6 +346,11 @@
   border-radius: 5px;
   background: var(--warn);
   font-size: 14px;
+}
+.sbd .warnbox b,
+.sbd .note b {
+  display: block;
+  font-size: 15px;
 }
 .sbd .note {
   margin: 0;
@@ -372,8 +432,11 @@
   font-size: 13px;
   color: var(--m);
 }
-.sbd .cols .hot {
+.sbd .cols .red {
   color: var(--red);
+}
+.sbd tr.over td {
+  background: color-mix(in srgb, var(--red) 9%, transparent);
 }
 .sbd .why {
   margin: 0 14px 14px;
@@ -385,6 +448,183 @@
 }
 .sbd .why li {
   margin-top: 3px;
+}
+.sbd .why.flat {
+  margin: 0;
+}
+.sbd .desc.flat {
+  padding: 0 2px;
+}
+.sbd .tabset {
+  display: flex;
+  border-bottom: 1px solid var(--b);
+}
+.sbd .tabset button {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--m);
+  cursor: pointer;
+}
+.sbd .tabset [aria-selected=true] {
+  color: var(--t);
+  font-weight: 600;
+}
+.sbd .tabset [aria-selected=true]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 28px;
+  margin-left: -14px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--act);
+}
+.sbd .tabset .pip {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 8px 3px;
+  border-radius: 50%;
+  background: var(--org);
+}
+.sbd .panel {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+.sbd .lab {
+  font-size: 14px;
+  color: var(--m);
+}
+.sbd .empty {
+  padding: 26px 10px;
+  text-align: center;
+  color: var(--m);
+}
+.sbd .picks {
+  max-height: 390px;
+  overflow-y: auto;
+}
+.sbd .pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.sbd .pick b,
+.sbd .pick small {
+  display: block;
+}
+.sbd .pick small {
+  font-size: 14px;
+  color: var(--m);
+}
+.sbd .pick strong {
+  flex: none;
+  margin-left: auto;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--red);
+}
+.sbd .pick[aria-pressed=true] {
+  background: var(--sub);
+}
+.sbd .pick[aria-pressed=true]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 24px;
+  margin-top: -12px;
+  border-radius: 3px;
+  background: var(--act);
+}
+.sbd .pick[aria-pressed=true] .tile {
+  background: var(--red);
+  color: var(--p);
+}
+.sbd .tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--red) 16%, transparent);
+  color: var(--red);
+  font-weight: 700;
+}
+.sbd .det {
+  padding-top: 10px;
+  border-top: 1px solid var(--b);
+}
+.sbd .det div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 2px;
+}
+.sbd .det dt {
+  flex: none;
+  color: var(--m);
+}
+.sbd .det dd {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sbd .kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sbd .kinds button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 66px;
+  padding: 9px 3px;
+  border: 1px solid var(--b);
+  border-bottom-color: var(--b2);
+  border-radius: 5px;
+  background: var(--p);
+  font-size: 14px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.sbd .kinds svg {
+  width: 34px;
+  height: 19px;
+  fill: none;
+  stroke: var(--m);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sbd .kinds [aria-pressed=true] {
+  border-color: var(--act);
+  box-shadow: inset 0 0 0 1px var(--act);
+  font-weight: 600;
+}
+.sbd .kinds [aria-pressed=true] svg {
+  stroke: var(--act);
+}
+.sbd.fold .kinds {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .sbd .blank {
   align-self: center;
@@ -413,7 +653,7 @@
 .sbd.contrast .hero {
   background: var(--p);
 }
-.sbd.contrast .hot {
+.sbd.contrast .red {
   color: var(--t);
 }
 

@@ -15,5 +15,14 @@
   "Light": "Light",
   "Dark": "Dark",
   "Lang": "Visual language",
-  "Lang_Auto": "Same as Power BI"
+  "Lang_Auto": "Same as Power BI",
+  "Min": "Consecutive samples required",
+  "Chart": "Chart shown first",
+  "Rise": "Show steady rises",
+  "C_line": "Line",
+  "C_area": "Area",
+  "C_step": "Step",
+  "C_bar": "Bars",
+  "C_dot": "Points",
+  "C_range": "Range by time"
 }

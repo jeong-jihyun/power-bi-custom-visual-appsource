@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGNALBOARD 1단계 확인</title><meta name="description" content="파워BI용 차트 SIGNALBOARD의 설치 파일을 브라우저에서 미리 돌려 보는 확인 페이지"><meta name="robots" content="noindex">
+<title>SIGNALBOARD 2단계 확인</title><meta name="description" content="파워BI용 차트 SIGNALBOARD의 설치 파일을 브라우저에서 미리 돌려 보는 확인 페이지"><meta name="robots" content="noindex">
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="style.css"></head>
 <body>
-<header class="top"><img src="icon.png" alt="" width="26" height="26"><b>SIGNALBOARD</b><small>1단계</small></header>
+<header class="top"><img src="icon.png" alt="" width="26" height="26"><b>SIGNALBOARD</b><small>2단계</small></header>
 <div class="shell">
 <nav aria-label="주 메뉴"><a href="#try"><svg viewBox="0 0 24 24"><path d="M4 17l5-6 4 3 7-9"/></svg>확인</a><a href="#install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/></svg>설치</a><a href="#plan"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>완성 시안</a></nav>
 <main>
-<section data-view="try"><h1>데이터를 받아 차트로 그려요</h1><p class="lead">파워BI에 넣을 설치 파일의 코드를 그대로 실행한 화면이에요. 아래 표를 바꾸면 차트도 바뀌어요.</p>
+<section data-view="try"><h1>벗어난 구간을 찾아 줘요</h1><p class="lead">파워BI에 넣을 설치 파일의 코드를 그대로 실행한 화면이에요. 아래 표를 바꾸면 차트도 바뀌어요.</p>
 <div class="bar"><div class="seg" id="sizes" role="group" aria-label="차트 크기"><button data-w="0">화면에 맞춤</button><button data-w="390">폰</button><button data-w="840">폴더블</button><button data-w="1200">PC</button><button data-w="300" data-h="200">아주 작게</button></div></div>
 <div class="stage"><iframe id="frame" src="host.html" sandbox="allow-scripts" title="SIGNALBOARD 차트"></iframe></div><p id="err" class="err" role="alert"></p>
 <div class="two">
 <div><h2>데이터 넣기</h2><div class="chips" id="samples"></div><label class="lab" for="text">엑셀에서 복사한 표를 붙여 넣어도 돼요. 첫 줄은 항목 이름이에요.</label><textarea id="text" spellcheck="false" rows="11"></textarea><p class="soft">넣은 데이터는 이 화면에서만 쓰고 어디로도 보내지 않아요.</p></div>
 <div><h2>칸에 놓기</h2><ul class="card" id="cols"></ul>
-<h2>서식</h2><div class="card fmt"><label>기준 정하는 방법<select id="mode"><option value="field">데이터에 있는 기준값</option><option value="number">숫자 하나로</option></select></label><label id="numbox" hidden>기준값<input id="number" type="number" inputmode="decimal" value="310"></label><label>바탕<select id="theme"><option value="light">밝게</option><option value="dark">어둡게</option><option value="contrast">윈도우 고대비</option></select></label><label>차트 언어<select id="lang"><option value="auto">파워BI 언어를 따름</option><option value="ko">한국어</option><option value="en">English</option></select></label></div></div>
+<h2>서식</h2><div class="card fmt"><label>기준 정하는 방법<select id="mode"><option value="field">데이터에 있는 기준값</option><option value="number">숫자 하나로</option></select></label><label id="numbox" hidden>기준값<input id="number" type="number" inputmode="decimal" value="310"></label><label>몇 번 연속 넘으면 표시할까요<select id="min"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label><label>처음 보일 차트<select id="chart"><option value="line">선</option><option value="area">영역</option><option value="step">계단</option><option value="bar">막대</option><option value="dot">점</option><option value="range">시간별 범위</option></select></label><label>계속 오르는 신호<select id="rise"><option value="1">보이기</option><option value="">숨기기</option></select></label><label>바탕<select id="theme"><option value="light">밝게</option><option value="dark">어둡게</option><option value="contrast">윈도우 고대비</option></select></label><label>차트 언어<select id="lang"><option value="auto">파워BI 언어를 따름</option><option value="ko">한국어</option><option value="en">English</option></select></label></div></div>
 </div></section>
 <section data-view="install" hidden><h1>실제 파워BI에 넣기</h1><p class="lead">Windows PC의 Power BI Desktop에서 해요.</p>
 <p><a class="btn pri" id="file" href="visual/signalboard.pbiviz" download="signalboard.pbiviz">설치 파일 내려받기</a> <a class="btn" href="sample.csv" download="signalboard-sample.csv">예시 데이터 내려받기</a></p>
 <ol class="card steps"><li>Power BI Desktop에서 <b>홈 → 데이터 가져오기 → 텍스트/CSV</b>로 예시 데이터를 불러와요.</li><li>시각화 창의 <b>점 세 개(…) → 파일에서 시각적 개체 가져오기</b>로 설치 파일을 골라요.</li><li>새로 생긴 파란 아이콘을 누르고 측정시각, 처리시간, 기준을 <b>시간, 측정값, 기준값</b> 칸에 놓아요.</li><li>“시각을 읽지 못했어요”가 나오면 시간 칸의 화살표를 눌러 <b>날짜 계층 구조</b> 대신 <b>측정시각</b>을 골라요.</li></ol></section>
-<section data-view="plan" hidden><h1>완성되면 이렇게 돼요</h1><p class="lead">승인된 시안이에요. 숫자는 예시이고, 지금은 1단계까지 만들었어요.</p><div id="mockup"></div></section>
+<section data-view="plan" hidden><h1>완성되면 이렇게 돼요</h1><p class="lead">승인된 시안이에요. 숫자는 예시이고, 지금은 2단계까지 만들었어요.</p><div id="mockup"></div></section>
 </main></div>
 <script type="module" src="app.js"></script></body></html>

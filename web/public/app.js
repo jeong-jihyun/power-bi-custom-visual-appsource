@@ -11,7 +11,7 @@ function send() {
   frame.contentWindow.postMessage({
     type: "update", auto: !size.h, locale, contrast: base === "contrast", strings: info.strings[locale], more: used.some((c) => c.values.length >= 30000),
     columns: used.map(({ name, role, values, date, format }) => ({ name, role, values, date, format })),
-    objects: { baseline: { mode: v("mode"), ...(Number.isFinite(n) && { number: n }) }, view: { theme: base === "contrast" ? "light" : base, lang: pick } },
+    objects: { baseline: { mode: v("mode"), min: v("min"), ...(Number.isFinite(n) && { number: n }) }, view: { theme: base === "contrast" ? "light" : base, lang: pick, chart: v("chart"), rise: !!v("rise") } },
   }, "*");
 }
 function list() {
@@ -32,7 +32,7 @@ const chips = () => $("samples").querySelectorAll("button").forEach((b) => b.set
 $("samples").append(...SAMPLES.map(([id, name, make]) => { const b = document.createElement("button"); b.textContent = name; b.dataset.id = id; b.onclick = () => { sample = id; chips(); $("text").value = make(); load($("text").value); }; return b; }));
 document.querySelectorAll("#sizes button").forEach((b) => (b.onclick = () => { size = { w: +b.dataset.w, h: +(b.dataset.h ?? 0) }; shape(); }));
 $("text").oninput = () => { sample = ""; chips(); load($("text").value); };
-for (const i of ["mode", "number", "theme", "lang"]) $(i).oninput = () => { $("numbox").hidden = $("mode").value !== "number"; send(); };
+for (const i of ["mode", "number", "min", "chart", "rise", "theme", "lang"]) $(i).oninput = () => { $("numbox").hidden = $("mode").value !== "number"; send(); };
 addEventListener("message", (e) => {
   if (e.source !== frame.contentWindow) return;
   const m = e.data;

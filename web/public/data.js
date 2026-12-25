@@ -7,10 +7,12 @@ const table = (head, rows) => [head.join("\t"), ...rows.map((r) => r.join("\t"))
 const messy = [...all.slice(40), ...all.slice(0, 40)].map((i) => [at(i), i >= 30 && i <= 33 ? "" : V[i], B[i]]);
 messy.push([at(50), V[50], B[50]]);
 const big = () => { const t0 = Date.UTC(2026, 0, 1); return table(HEAD, Array.from({ length: 30000 }, (_, i) => { const d = new Date(t0 + i * 900000).toISOString(); return [d.slice(0, 16).replace("T", " "), Math.round(260 + Math.sin(i / 96 * 6.28) * 40 + Math.sin(i * 1.7) * 14 + (i % 4111 === 9 ? 400 : 0)), 380]; })); };
+const month = () => table(HEAD, Array.from({ length: 720 }, (_, i) => { const h = i % 24, d = Math.floor(i / 24), busy = d % 7 < 5 && ((h >= 10 && h <= 12 && (d * 7) % 5 < 2) || (h >= 19 && h <= 21 && d % 6 === 3)); return [`2026-11-${two(d + 1)} ${two(h)}:00`, Math.round(210 + Math.sin((h - 6) / 24 * 6.28) * 45 + Math.sin(i * 1.7) * 9 + (busy ? 110 + (d * 37 + h * 19) % 190 : 0)), 310]; }));
 export const SAMPLES = [
   ["ok", "정상 데이터", () => table(HEAD, all.map((i) => [at(i), V[i], B[i]]))],
   ["nobase", "기준값 없음", () => table(HEAD.slice(0, 2), all.map((i) => [at(i), V[i]]))],
   ["messy", "뒤섞이고 빈 데이터", () => table(HEAD, messy)],
+  ["month", "한 달치", month],
   ["big", "3만 개", big],
   ["few", "3개뿐", () => table(HEAD, [0, 1, 2].map((i) => [at(i), V[i], B[i]]))],
   ["year", "연도만 있음", () => table(["연도", "매출"], [[2022, 120], [2023, 180], [2024, 150], [2025, 210], [2026, 260]])],
