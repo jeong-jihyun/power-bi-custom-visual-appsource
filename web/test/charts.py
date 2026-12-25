@@ -1,13 +1,11 @@
 """설치 파일의 차트 112종을 모두 눌러 본다. 사용: python3 web/test/charts.py [주소] [사진 폴더]"""
 import functools, http.server, io, pathlib, sys, threading, time
 from playwright.sync_api import sync_playwright
+from serve import serve
 url = sys.argv[1] if len(sys.argv) > 1 else ""
 shots = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 if not url:
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a): pass
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=pathlib.Path(__file__).parents[1] / "public"))
-    threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f"http://127.0.0.1:{srv.server_port}/"
+    url = serve()
 CHECK = """id => { const o = [], r = document.querySelector('.sbd'), e = r.querySelector(`.pre [data-kind="${id}"]`); if (!e) return ['차트 없음'];
  if (r.scrollWidth > r.clientWidth + 1) o.push('가로 넘침'); if (e.classList.contains('lack')) return [...o, 'LACK ' + e.textContent.slice(0, 14)];
  if (!e.querySelector('path,rect,text')) o.push('빈 그림'); const g = e.getBoundingClientRect(), t = [...e.querySelectorAll('text')].map(x => [x.textContent, x.getBoundingClientRect()]);

@@ -2,10 +2,9 @@
 import base64, functools, http.server, io, pathlib, threading
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from serve import serve
 ROOT = pathlib.Path(__file__).parents[2]; PUB = ROOT / "web/public"; OUT = ROOT / "docs/등록자료"
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=PUB)); threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f"http://127.0.0.1:{srv.server_port}/"
+url = serve()
 EN = {"측정시각": "Time", "처리시간(ms)": "Response time (ms)", "기준(ms)": "Baseline (ms)", "지점": "Store", "처리건수": "Order count", "처리 건수": "Order count", "강남": "Gangnam", "판교": "Pangyo", "부산": "Busan", "대구": "Daegu", "광주": "Gwangju"}
 T = {
  "ko": [("기준을 벗어난 때를 찾아 줘요", ["몇 시부터 몇 분간, 얼마나 벗어났는지 바로 보여요", "구간을 누르면 보고서의 다른 차트도 그 시간만 보여요", "보고용 문장을 복사해 바로 붙여요"]),

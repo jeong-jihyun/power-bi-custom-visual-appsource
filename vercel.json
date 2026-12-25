@@ -1,7 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "web/public"
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist",
+  "redirects": [
+    { "source": "/gallery.html", "destination": "/charts", "permanent": false },
+    { "source": "/about.html", "destination": "/about", "permanent": false },
+    { "source": "/support.html", "destination": "/support", "permanent": false },
+    { "source": "/privacy.html", "destination": "/privacy", "permanent": false }
+  ],
+  "rewrites": [{ "source": "/(guide|charts|about|support|privacy)", "destination": "/index.html" }]
 }

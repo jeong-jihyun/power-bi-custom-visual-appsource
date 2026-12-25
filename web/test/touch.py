@@ -1,13 +1,11 @@
 """폰, 폴더블, 가로 화면에서 손으로 누르고, 키보드로 다니고, 아주 많은 데이터를 넣어 본다. 사용: python3 web/test/touch.py [주소] [사진 폴더]"""
 import functools, http.server, pathlib, sys, threading, time
 from playwright.sync_api import sync_playwright
+from serve import serve
 url = sys.argv[1] if len(sys.argv) > 1 else ""
 shots = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 if not url:
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a): pass
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=pathlib.Path(__file__).parents[1] / "public"))
-    threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f"http://127.0.0.1:{srv.server_port}/"
+    url = serve()
 SMALL = """() => [...document.querySelectorAll('.sbd button, .sbd summary, .sbd select, .sbd input')].filter(e => e.offsetHeight && (e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)).map(e => (e.textContent || e.className).slice(0, 14) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height))"""
 # 차트 위 여러 곳을 손가락으로 누른 것처럼 하고, 말풍선이 화면 밖으로 나가는지 본다
 TAPS = """async id => { const s = document.querySelector(`.pre svg[data-kind="${id}"]`); if (!s) return null; const g = s.getBoundingClientRect(), o = []; let n = 0;

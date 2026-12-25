@@ -1,6 +1,6 @@
 name: 차트 시험
 on:
-  push: { branches: [main], paths: ["visual/**", "web/**", ".github/workflows/check.yml"] }
+  push: { branches: [main], paths: ["visual/**", "web/**", "vercel.json", ".github/workflows/check.yml"] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: visual/package-lock.json }
+        with: { node-version: 22, cache: npm, cache-dependency-path: "*/package-lock.json" }
       - run: npm ci
         working-directory: visual
       - run: npm run typecheck && npm run lint && npm test
@@ -20,9 +20,13 @@ jobs:
         working-directory: visual
       - name: 올려 둔 설치 파일이 지금 코드와 같은지 확인
         run: git diff --exit-code --stat -- web/public/visual/visual.js web/public/visual/visual.css
+      - name: 사이트 만들기
+        run: npm ci && npm run typecheck && npm run build
+        working-directory: web
       - name: 설치 파일을 화면에서 돌려 보기
         run: |
           pip install -q playwright && playwright install --with-deps chromium
+          python3 web/test/pages.py
           python3 web/test/check.py
           python3 web/test/gallery.py
           python3 web/test/charts.py

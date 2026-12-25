@@ -1,16 +1,13 @@
 """확인용 페이지에서 설치 파일의 코드를 실제로 돌려 본다. 사용: python3 web/test/check.py [주소] [사진 폴더]"""
 import sys, threading, functools, http.server, pathlib
 from playwright.sync_api import sync_playwright
+from serve import serve
 
 ROOT = pathlib.Path(__file__).parents[1] / "public"
 url = sys.argv[1] if len(sys.argv) > 1 else None
 shots = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 if not url:
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a): pass
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{srv.server_port}/"
+    url = serve()
 fails = []
 def ok(name, cond, more=""):
     print("PASS" if cond else "FAIL", name, more)
@@ -91,11 +88,6 @@ with sync_playwright() as p:
             ok(f"{w} 사용법 {k + 1}단계", pg.locator(".gs:visible").count() == 1 and pg.inner_text("#gn").startswith(f"{k + 1} ") and pg.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.gs:not([hidden]) img')].every(i => i.complete && i.naturalWidth)"))
             if shots: pg.wait_for_timeout(100); pg.locator("#guide").screenshot(path=shots / f"guide_{w}_{k + 1}.png")
             if k < 5: pg.click("#gx"); pg.wait_for_timeout(120)
-        for name in ("about", "support", "privacy"):
-            for lang in ("ko", "en"):
-                pg.goto(f"{url.rstrip('/')}/{name}.html?lang={lang}"); pg.wait_for_timeout(150); pg.evaluate("document.querySelectorAll('img').forEach(i => i.loading = 'eager')"); pg.wait_for_timeout(250)
-                text = pg.inner_text("main"); ok(f"{w} {name} {lang}", pg.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.images].filter(i => i.offsetHeight).every(i => i.complete && i.naturalWidth)") and len(text) > 150 and (lang == "ko" or not any("가" <= c <= "힣" for c in text)), text[:60])
-                if shots: pg.screenshot(path=shots / f"info_{w}_{name}_{lang}.png", full_page=True)
         ok(f"{w} 외부 접속 없음", not out, str(out[:3])); pg.close()
     b.close()
 print("실패", len(fails), fails); sys.exit(bool(fails))
