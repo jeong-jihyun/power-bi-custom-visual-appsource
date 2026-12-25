@@ -5,8 +5,8 @@ import type { Point } from "./receive";
 import type { TEXT } from "./text";
 
 export type Kind = "line" | "area" | "step" | "bar" | "dot" | "range";
-/** 이름은 text.ts의 kinds에 있다. 그림은 승인된 시안과 같다. */
-export const KINDS: [Kind, icon: string][] = [["line", "M2 15l7-3 6 2 6-11 6 8 7 2"], ["area", "M2 15l7-3 6 2 6-11 6 8 7 2v5H2z"], ["step", "M2 15h7v-4h7V4h7v8h11"], ["bar", "M5 18v-6M12 18v-8M19 18V3M26 18v-7M33 18v-5"], ["dot", "M4 14h.1M10 11h.1M16 13h.1M21 4h.1M27 10h.1M33 12h.1"], ["range", "M6 16v-6M14 15V8M22 14V3M30 16v-6"]];
+/** 이름은 text.ts의 kinds에 있다 */
+export const KINDS: Kind[] = ["line", "area", "step", "bar", "dot", "range"];
 
 type T = (typeof TEXT)["ko"] | (typeof TEXT)["en"];
 interface Props { kind: Kind; points: Point[]; found: Found; hasBase: boolean; selected: number; onSelect: (i: number) => void; width: number; height: number; compact?: boolean; /** 시간별 범위에서 한 칸이 얼마인지 알려 주는 글 */ caption: (ms: number) => string; format: (n: number) => string; t: T; label: string }

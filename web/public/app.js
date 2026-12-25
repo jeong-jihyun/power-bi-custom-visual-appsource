@@ -2,6 +2,7 @@ import { read, SAMPLES } from "./data.js";
 const $ = (i) => document.getElementById(i), frame = $("frame"), ROLES = [["", "쓰지 않음"], ["time", "시간"], ["value", "측정값"], ["baseline", "기준값"]];
 const info = await (await fetch("visual/info.json")).json();
 let cols = [], ready = false, size = { w: 0, h: 0 }, sample = "ok";
+$("chart").append(...info.charts.map(([id, name]) => new Option(name, id)));
 $("file").textContent = `설치 파일 내려받기 (${info.kb}KB)`;
 
 function send() {

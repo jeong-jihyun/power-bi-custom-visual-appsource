@@ -1,10 +1,13 @@
 import { formattingSettings as fs } from "powerbi-visuals-utils-formattingmodel";
+import { KINDS } from "./Chart";
+import { MORE } from "./more";
+import { TEXT } from "./text";
 
 const MODES = [{ value: "field", displayName: "From the data", displayNameKey: "Mode_Field" }, { value: "number", displayName: "Single number", displayNameKey: "Mode_Number" }];
 const THEMES = [{ value: "light", displayName: "Light", displayNameKey: "Light" }, { value: "dark", displayName: "Dark", displayNameKey: "Dark" }];
 const LANGS = [{ value: "auto", displayName: "Same as Power BI", displayNameKey: "Lang_Auto" }, { value: "ko", displayName: "한국어" }, { value: "en", displayName: "English" }];
 const MINS = ["1", "2", "3", "5"].map((v) => ({ value: v, displayName: v }));
-const CHARTS = [{ value: "line", displayName: "Line", displayNameKey: "C_line" }, { value: "area", displayName: "Area", displayNameKey: "C_area" }, { value: "step", displayName: "Step", displayNameKey: "C_step" }, { value: "bar", displayName: "Bars", displayNameKey: "C_bar" }, { value: "dot", displayName: "Points", displayNameKey: "C_dot" }, { value: "range", displayName: "Range by time", displayNameKey: "C_range" }];
+const CHARTS = [...KINDS.map((v) => ({ value: v as string, displayName: TEXT.en.kinds[v][0], displayNameKey: "C_" + v })), ...MORE.map((d) => ({ value: d.id, displayName: d.en[0], displayNameKey: "C_" + d.id }))];
 
 class BaselineCard extends fs.SimpleCard {
   name = "baseline";

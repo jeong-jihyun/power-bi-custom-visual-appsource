@@ -586,6 +586,72 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.sbd .find {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--b);
+  border-bottom-color: var(--b2);
+  border-radius: 5px;
+  background: var(--p);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.sbd .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sbd .chips button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--b);
+  border-radius: 5px;
+  background: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sbd .chips [aria-pressed=true] {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--onact);
+  font-weight: 600;
+}
+.sbd .lack {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  color: var(--m);
+}
+.sbd .lack p {
+  max-width: 34em;
+}
+.sbd .mark {
+  fill: none;
+  stroke: var(--t);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.sbd svg text.v {
+  fill: var(--t);
+  font-weight: 600;
+}
+.sbd svg text.r {
+  fill: var(--red);
+  font-weight: 600;
+}
+.sbd svg text.on {
+  fill: var(--p);
+}
+.sbd svg text.big {
+  fill: var(--t);
+  font-weight: 700;
+}
+.sbd svg text.big.r {
+  fill: var(--red);
+}
 .sbd .kinds {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -607,21 +673,18 @@
   cursor: pointer;
 }
 .sbd .kinds svg {
-  width: 34px;
-  height: 19px;
-  fill: none;
-  stroke: var(--m);
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  width: 100%;
+  max-width: 96px;
+  height: auto;
+  pointer-events: none;
+}
+.sbd .kinds .off {
+  opacity: 0.5;
 }
 .sbd .kinds [aria-pressed=true] {
   border-color: var(--act);
   box-shadow: inset 0 0 0 1px var(--act);
   font-weight: 600;
-}
-.sbd .kinds [aria-pressed=true] svg {
-  stroke: var(--act);
 }
 .sbd.fold .kinds {
   grid-template-columns: repeat(6, minmax(0, 1fr));

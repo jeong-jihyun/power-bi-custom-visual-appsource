@@ -5,7 +5,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
 import { App, type Contrast } from "./App";
-import type { Kind } from "./Chart";
 import { receive, type Column, type Input } from "./receive";
 import { Settings, tidy } from "./settings";
 import "./../style/visual.less";
@@ -73,7 +72,7 @@ export class Visual implements IVisual {
         lang: picked === "auto" ? (locale.toLowerCase().startsWith("ko") ? "ko" : "en") : picked as "ko" | "en",
         theme: view.theme.value.value as "light" | "dark",
         format: makeFormat(data.value?.format, locale),
-        min: Number(baseline.min.value.value) || 2, first: view.chart.value.value as Kind, rise: view.rise.value,
+        min: Number(baseline.min.value.value) || 2, first: String(view.chart.value.value), rise: view.rise.value,
         more: !!dv?.metadata?.segment,
       })));
       this.host.eventService.renderingFinished(options);

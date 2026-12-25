@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { KINDS, TimeChart, type Kind } from "./Chart";
+import { MoreChart, missing, Thumb } from "./MoreChart";
+import { DEF, MORE, type Group } from "./more";
+import { Data } from "./pen";
 import { span, timeLabel } from "./draw";
 import { find, type Interval } from "./find";
 import type { Column, Received } from "./receive";
@@ -10,12 +13,14 @@ export interface AppProps {
   data: Received; width: number; height: number; lang: Lang; theme: "light" | "dark";
   format: (n: number) => string; contrast?: Contrast;
   /** 몇 번 연속 넘어야 구간으로 볼지, 처음 보일 차트, 오르는 신호를 보일지 */
-  min: number; first: Kind; rise: boolean;
+  min: number; first: string; rise: boolean;
   /** 파워BI가 다 보내지 못한 데이터가 남아 있음 */
   more?: boolean;
 }
 const ROWS = 100, LIST = 30;
 type Tab = "iv" | "ch" | "da";
+const BASIC = new Set<string>(KINDS), GROUPS: Group[] = ["time", "base", "iv", "cycle", "dist", "rel", "num"];
+const known = (id: string) => (BASIC.has(id) || DEF.has(id) ? id : "line");
 
 /** 파워BI처럼 격리된 창에서는 새 복사 방식(clipboard)이 막힌다. 되는 방식부터 해 보고, 둘 다 안 되면 직접 고르게 한다. */
 async function copyText(text: string): Promise<boolean> {
@@ -31,11 +36,12 @@ async function copyText(text: string): Promise<boolean> {
 
 export function App({ data, width, height, lang, theme, format, contrast, more, min, first, rise }: AppProps) {
   const t = TEXT[lang], n = (x: number) => x.toLocaleString(lang === "ko" ? "ko-KR" : "en-US");
+  const nameOf = (id: string): [string, string] => DEF.get(id)?.[lang] ?? t.kinds[id];
   const size = width < 620 ? "phone" : width < 1000 ? "fold" : "pc", tiny = height < 300 || width < 240;
-  const [copied, setCopied] = useState<"" | "ok" | "manual">(""), [tab, setTab] = useState<Tab>("iv"), [kind, setKind] = useState<Kind>(first), [pick, setPick] = useState<number | null>(null);
+  const [copied, setCopied] = useState<"" | "ok" | "manual">(""), [tab, setTab] = useState<Tab>("iv"), [kind, setKind] = useState(known(first)), [group, setGroup] = useState<Group | "all">("time"), [word, setWord] = useState(""), [pick, setPick] = useState<number | null>(null);
   const box = useRef<HTMLTextAreaElement>(null), head = useRef<HTMLHeadingElement>(null);
   const { points, status, fixed, count } = data, hasBase = data.baselineFrom !== "none";
-  useEffect(() => setKind(first), [first]);
+  useEffect(() => setKind(known(first)), [first]);
   useEffect(() => setCopied(""), [points, min, lang]);
   const found = useMemo(() => find(points, min, rise), [points, min, rise]);
   const sum = useMemo(() => {
@@ -44,6 +50,11 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
     return { lo, hi, over, both };
   }, [points]);
   const style = contrast && ({ "--p": contrast.bg, "--c": contrast.bg, "--b": contrast.fg, "--b2": contrast.fg, "--t": contrast.fg, "--m": contrast.fg, "--act": contrast.pick, "--onact": contrast.bg, "--as": contrast.bg, "--sub": contrast.bg, "--blue": contrast.fg, "--org": contrast.pick, "--red": contrast.pick, "--warn": contrast.bg } as CSSProperties);
+  const lasting = (ms: number) => {
+    const s = Math.round(ms / 1000), parts = t.dur(Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60).filter(Boolean);
+    return parts.slice(0, 2).join(" ") || t.once;
+  };
+  const shape = useMemo(() => (status === "ready" ? new Data({ points, found, hasBase, format, ko: lang === "ko", lasting }) : null)!, [points, found, hasBase, format, lang, status]);
   const root = `sbd ${size} ${theme}${contrast ? " contrast" : ""}${tiny ? " tiny" : ""}`;
 
   if (status !== "ready") {
@@ -52,15 +63,14 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
   }
   const first0 = points[0].t, last0 = points[points.length - 1].t, name = timeLabel(first0, last0), dates = timeLabel(first0, last0 + 400 * 864e5);
   const at = (x: { from: number; to: number }) => span(name.full, x.from, x.to);
-  const lasting = (ms: number) => {
-    const s = Math.round(ms / 1000), parts = t.dur(Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60).filter(Boolean);
-    return parts.slice(0, 2).join(" ") || t.once;
-  };
   const big = (q: Interval) => (q.ratio === null ? t.more1(format(q.diff)) : t.times(q.ratio.toFixed(1))), short = (q: Interval) => (q.ratio === null ? "+" + format(q.diff) : t.x(q.ratio.toFixed(1)));
   const { intervals, rises, worst } = found, chosen = intervals.findIndex((q) => q.from === pick), sel = chosen >= 0 ? chosen : worst, cur = intervals[sel];
   const pad = size === "phone" ? 10 : 14, inner = width - 2 * pad - 2, chartW = Math.max(120, Math.floor((size === "pc" ? inner - 340 - 14 : inner) - 18));
   const label = `${data.value?.name}. ${t.summary(n(count), format(sum.lo), format(sum.hi))}`;
-  const chart = (h: number) => <TimeChart key={kind} {...{ kind, points, found, hasBase, format, t, label }} selected={sel} onSelect={(i) => { setPick(intervals[i].from); setTab("iv"); }} compact={tiny} caption={(ms) => t.rangeD(lasting(ms))} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />;
+  const select = (i: number) => { setPick(intervals[i].from); setTab("iv"); };
+  const chart = (h: number) => (BASIC.has(kind)
+    ? <TimeChart key={kind} {...{ points, found, hasBase, format, t, label }} kind={kind as Kind} selected={sel} onSelect={select} compact={tiny} caption={(ms) => t.rangeD(lasting(ms))} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />
+    : <MoreChart key={kind} {...{ t, label }} id={kind} data={shape} selected={sel} onSelect={select} compact={tiny} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />);
   // 아주 작게 놓으면 차트만 보여 준다
   if (tiny) return <div className={root} style={style} data-status={status}>{chart(Math.max(70, height - 6))}</div>;
 
@@ -82,8 +92,10 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
     ? [[t.factsI[0], t.unit(n(intervals.length))], [t.factsI[1], intervals.length ? lasting(found.totalMs) : "–"], [t.factsI[2], cur ? short(intervals[worst]) : "–"]]
     : [[t.facts[0], n(count)], [t.facts[1], format(sum.hi)], [t.facts[2], n(fixed.empty)]];
   const listed = intervals.length > LIST ? [...intervals.keys()].sort((x, y) => (intervals[y].ratio ?? intervals[y].diff) - (intervals[x].ratio ?? intervals[x].diff)).slice(0, LIST).sort((x, y) => x - y) : [...intervals.keys()];
-  const up = rises[rises.length - 1], [kindName, kindText] = t.kinds[kind];
-  const choose = (k: Kind) => { setKind(k); if (size !== "pc") head.current?.scrollIntoView({ block: "start" }); };
+  const up = rises[rises.length - 1], [kindName, kindText] = nameOf(kind), basic = BASIC.has(kind);
+  const choose = (k: string) => { setKind(k); if (size !== "pc") head.current?.scrollIntoView({ block: "start" }); };
+  const every: [string, Group][] = [...KINDS.map((k): [string, Group] => [k, "time"]), ...MORE.map((d): [string, Group] => [d.id, d.group])], count2 = (g: Group | "all") => every.filter((x) => g === "all" || x[1] === g).length;
+  const w0 = word.trim().toLowerCase(), shown = every.filter(([k, g]) => (w0 ? `${nameOf(k).join(" ")} ${t.groups[g]}`.toLowerCase().includes(w0) : group === "all" || g === group)).map((x) => x[0]);
   const flat = kind === "bar" || kind === "dot" || kind === "range";
   return (
     <div className={root} style={style} data-status={status}>
@@ -100,9 +112,9 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
       <div className="two">
         <section className="card pre">
           <h4 ref={head}>{data.value?.name} · {kindName}</h4>{kindText && <p className="desc">{kindText}</p>}
-          <ul className="key"><li><i className={flat ? "sq" : ""} />{t.value}</li>{flat && intervals.length > 0 && <li><i className="sq hot" />{kind === "range" ? t.overKeyR : t.overKey}</li>}{hasBase && kind !== "range" && <li><i className="ba" />{t.baseline}</li>}{up && kind !== "range" && <li><i className="tri" />{t.riseKey}</li>}</ul>
+          {basic && <ul className="key"><li><i className={flat ? "sq" : ""} />{t.value}</li>{flat && intervals.length > 0 && <li><i className="sq hot" />{kind === "range" ? t.overKeyR : t.overKey}</li>}{hasBase && kind !== "range" && <li><i className="ba" />{t.baseline}</li>}{up && kind !== "range" && <li><i className="tri" />{t.riseKey}</li>}</ul>}
           {chart(size === "phone" ? 240 : 330)}
-          {!hasBase && <p className="warnbox">{t.noBase}</p>}
+          {!hasBase && basic && <p className="warnbox">{t.noBase}</p>}
           {up && <p className="warnbox"><b>{t.rise(name.full(up.from), lasting(up.ms))}</b>{t.riseB(format(up.v0), format(up.v1), format(up.base))}{rises.length > 1 && t.rises(n(rises.length))}</p>}
           <details><summary>{t.table}</summary>
             <table><thead><tr><th>{t.time}</th><th>{t.value}</th>{hasBase && <th>{t.baseline}</th>}</tr></thead>
@@ -120,7 +132,12 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
               <p className="desc flat">{t.note}</p></>}
             {found.skipped > 0 && <p className="why flat">{t.skipped(n(found.skipped), min)}</p>}
           </div>}
-          {tab === "ch" && <div className="panel"><p className="lab">{t.group}</p><div className="kinds">{KINDS.map(([k, d]) => <button key={k} data-chart={k} aria-pressed={k === kind} onClick={() => choose(k)}><svg viewBox="0 0 36 20" aria-hidden="true"><path d={d} /></svg>{t.kinds[k][0]}</button>)}</div></div>}
+          {tab === "ch" && <div className="panel">
+            <input className="find" type="search" value={word} onChange={(e) => setWord(e.target.value)} placeholder={t.search} aria-label={t.search} />
+            <div className="chips">{(["all", ...GROUPS] as const).map((g) => <button key={g} data-group={g} aria-pressed={!word.trim() && g === group} onClick={() => { setGroup(g); setWord(""); }}>{g === "all" ? t.all : t.groups[g]} {count2(g)}</button>)}</div>
+            {!shown.length && <p className="empty">{t.noChart}</p>}
+            <div className="kinds">{shown.map((k) => <button key={k} data-chart={k} title={nameOf(k)[1]} aria-pressed={k === kind} className={DEF.has(k) && missing(DEF.get(k)!.need, shape) ? "off" : undefined} onClick={() => choose(k)}><Thumb id={k} data={shape} />{nameOf(k)[0]}</button>)}</div>
+          </div>}
           {tab === "da" && <>
             <ul className="cols">
               <li><span>{t.time}</span><div>{example(data.time, name.full(first0))}</div></li>

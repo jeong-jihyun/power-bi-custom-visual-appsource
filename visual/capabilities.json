@@ -185,6 +185,441 @@
                 "value": "range",
                 "displayName": "Range by time",
                 "displayNameKey": "C_range"
+              },
+              {
+                "value": "smooth",
+                "displayName": "Smooth line",
+                "displayNameKey": "C_smooth"
+              },
+              {
+                "value": "steparea",
+                "displayName": "Step area",
+                "displayNameKey": "C_steparea"
+              },
+              {
+                "value": "linedot",
+                "displayName": "Line and points",
+                "displayNameKey": "C_linedot"
+              },
+              {
+                "value": "lollipop",
+                "displayName": "Lollipop",
+                "displayNameKey": "C_lollipop"
+              },
+              {
+                "value": "needle",
+                "displayName": "Needles",
+                "displayNameKey": "C_needle"
+              },
+              {
+                "value": "band",
+                "displayName": "Range band",
+                "displayNameKey": "C_band"
+              },
+              {
+                "value": "candle",
+                "displayName": "Candles",
+                "displayNameKey": "C_candle"
+              },
+              {
+                "value": "ohlc",
+                "displayName": "OHLC bars",
+                "displayNameKey": "C_ohlc"
+              },
+              {
+                "value": "mavg",
+                "displayName": "Moving average",
+                "displayNameKey": "C_mavg"
+              },
+              {
+                "value": "small",
+                "displayName": "Small multiples",
+                "displayNameKey": "C_small"
+              },
+              {
+                "value": "overlay",
+                "displayName": "Overlay",
+                "displayNameKey": "C_overlay"
+              },
+              {
+                "value": "focus",
+                "displayName": "Overview and detail",
+                "displayNameKey": "C_focus"
+              },
+              {
+                "value": "horizon",
+                "displayName": "Horizon",
+                "displayNameKey": "C_horizon"
+              },
+              {
+                "value": "delta",
+                "displayName": "Change",
+                "displayNameKey": "C_delta"
+              },
+              {
+                "value": "diff",
+                "displayName": "Gap to baseline",
+                "displayNameKey": "C_diff"
+              },
+              {
+                "value": "excess",
+                "displayName": "Excess area",
+                "displayNameKey": "C_excess"
+              },
+              {
+                "value": "ratio",
+                "displayName": "Percent of baseline",
+                "displayNameKey": "C_ratio"
+              },
+              {
+                "value": "bullet",
+                "displayName": "Bullet",
+                "displayNameKey": "C_bullet"
+              },
+              {
+                "value": "hgauge",
+                "displayName": "Half gauge",
+                "displayNameKey": "C_hgauge"
+              },
+              {
+                "value": "ring",
+                "displayName": "Ring gauge",
+                "displayNameKey": "C_ring"
+              },
+              {
+                "value": "speedo",
+                "displayName": "Speedometer",
+                "displayNameKey": "C_speedo"
+              },
+              {
+                "value": "thermo",
+                "displayName": "Thermometers",
+                "displayNameKey": "C_thermo"
+              },
+              {
+                "value": "lights",
+                "displayName": "Status lights",
+                "displayNameKey": "C_lights"
+              },
+              {
+                "value": "control",
+                "displayName": "Control chart",
+                "displayNameKey": "C_control"
+              },
+              {
+                "value": "cusum",
+                "displayName": "CUSUM",
+                "displayNameKey": "C_cusum"
+              },
+              {
+                "value": "waterfall",
+                "displayName": "Waterfall",
+                "displayNameKey": "C_waterfall"
+              },
+              {
+                "value": "target",
+                "displayName": "Bars with target",
+                "displayNameKey": "C_target"
+              },
+              {
+                "value": "dumbbell",
+                "displayName": "Dumbbell",
+                "displayNameKey": "C_dumbbell"
+              },
+              {
+                "value": "arrow",
+                "displayName": "Arrows",
+                "displayNameKey": "C_arrow"
+              },
+              {
+                "value": "slope",
+                "displayName": "Slope",
+                "displayNameKey": "C_slope"
+              },
+              {
+                "value": "waffle",
+                "displayName": "Waffle",
+                "displayNameKey": "C_waffle"
+              },
+              {
+                "value": "headroom",
+                "displayName": "Headroom",
+                "displayNameKey": "C_headroom"
+              },
+              {
+                "value": "funnel",
+                "displayName": "Funnel",
+                "displayNameKey": "C_funnel"
+              },
+              {
+                "value": "strip",
+                "displayName": "Interval strips",
+                "displayNameKey": "C_strip"
+              },
+              {
+                "value": "gantt",
+                "displayName": "Gantt",
+                "displayNameKey": "C_gantt"
+              },
+              {
+                "value": "events",
+                "displayName": "Timeline",
+                "displayNameKey": "C_events"
+              },
+              {
+                "value": "cumtime",
+                "displayName": "Time above, added up",
+                "displayNameKey": "C_cumtime"
+              },
+              {
+                "value": "ivbubble",
+                "displayName": "Interval bubbles",
+                "displayNameKey": "C_ivbubble"
+              },
+              {
+                "value": "ivrank",
+                "displayName": "Interval ranking",
+                "displayNameKey": "C_ivrank"
+              },
+              {
+                "value": "pareto",
+                "displayName": "Pareto",
+                "displayNameKey": "C_pareto"
+              },
+              {
+                "value": "varwidth",
+                "displayName": "Variable width bars",
+                "displayNameKey": "C_varwidth"
+              },
+              {
+                "value": "aligned",
+                "displayName": "Aligned intervals",
+                "displayNameKey": "C_aligned"
+              },
+              {
+                "value": "barcode",
+                "displayName": "Barcode",
+                "displayNameKey": "C_barcode"
+              },
+              {
+                "value": "heatstrip",
+                "displayName": "Heat strip",
+                "displayNameKey": "C_heatstrip"
+              },
+              {
+                "value": "spiral",
+                "displayName": "Spiral",
+                "displayNameKey": "C_spiral"
+              },
+              {
+                "value": "gaps",
+                "displayName": "Time between events",
+                "displayNameKey": "C_gaps"
+              },
+              {
+                "value": "heat",
+                "displayName": "Repeat heat map",
+                "displayNameKey": "C_heat"
+              },
+              {
+                "value": "ringheat",
+                "displayName": "Round heat map",
+                "displayNameKey": "C_ringheat"
+              },
+              {
+                "value": "calendar",
+                "displayName": "Calendar",
+                "displayNameKey": "C_calendar"
+              },
+              {
+                "value": "bubbletable",
+                "displayName": "Bubble table",
+                "displayNameKey": "C_bubbletable"
+              },
+              {
+                "value": "clock",
+                "displayName": "24 hour clock",
+                "displayNameKey": "C_clock"
+              },
+              {
+                "value": "radialbar",
+                "displayName": "Radial bars",
+                "displayNameKey": "C_radialbar"
+              },
+              {
+                "value": "radar",
+                "displayName": "Radar",
+                "displayNameKey": "C_radar"
+              },
+              {
+                "value": "radialline",
+                "displayName": "Radial line",
+                "displayNameKey": "C_radialline"
+              },
+              {
+                "value": "cyclebox",
+                "displayName": "Box per cycle",
+                "displayNameKey": "C_cyclebox"
+              },
+              {
+                "value": "cycleplot",
+                "displayName": "Cycle plot",
+                "displayNameKey": "C_cycleplot"
+              },
+              {
+                "value": "cycleavg",
+                "displayName": "Average by time",
+                "displayNameKey": "C_cycleavg"
+              },
+              {
+                "value": "ridge",
+                "displayName": "Ridgeline",
+                "displayNameKey": "C_ridge"
+              },
+              {
+                "value": "rose",
+                "displayName": "Rose",
+                "displayNameKey": "C_rose"
+              },
+              {
+                "value": "hist",
+                "displayName": "Histogram",
+                "displayNameKey": "C_hist"
+              },
+              {
+                "value": "density",
+                "displayName": "Density",
+                "displayNameKey": "C_density"
+              },
+              {
+                "value": "box",
+                "displayName": "Box plot",
+                "displayNameKey": "C_box"
+              },
+              {
+                "value": "violin",
+                "displayName": "Violin",
+                "displayNameKey": "C_violin"
+              },
+              {
+                "value": "swarm",
+                "displayName": "Beeswarm",
+                "displayNameKey": "C_swarm"
+              },
+              {
+                "value": "jitter",
+                "displayName": "Jittered points",
+                "displayNameKey": "C_jitter"
+              },
+              {
+                "value": "ecdf",
+                "displayName": "Cumulative distribution",
+                "displayNameKey": "C_ecdf"
+              },
+              {
+                "value": "qq",
+                "displayName": "QQ plot",
+                "displayNameKey": "C_qq"
+              },
+              {
+                "value": "rain",
+                "displayName": "Raincloud",
+                "displayNameKey": "C_rain"
+              },
+              {
+                "value": "dotstack",
+                "displayName": "Stacked dots",
+                "displayNameKey": "C_dotstack"
+              },
+              {
+                "value": "stem",
+                "displayName": "Stem and leaf",
+                "displayNameKey": "C_stem"
+              },
+              {
+                "value": "fan",
+                "displayName": "Fan chart",
+                "displayNameKey": "C_fan"
+              },
+              {
+                "value": "letter",
+                "displayName": "Letter-value boxes",
+                "displayNameKey": "C_letter"
+              },
+              {
+                "value": "cumhist",
+                "displayName": "Cumulative histogram",
+                "displayNameKey": "C_cumhist"
+              },
+              {
+                "value": "hex",
+                "displayName": "Hexbin",
+                "displayNameKey": "C_hex"
+              },
+              {
+                "value": "lag",
+                "displayName": "Lag plot",
+                "displayNameKey": "C_lag"
+              },
+              {
+                "value": "connected",
+                "displayName": "Connected scatter",
+                "displayNameKey": "C_connected"
+              },
+              {
+                "value": "acf",
+                "displayName": "Autocorrelation",
+                "displayNameKey": "C_acf"
+              },
+              {
+                "value": "trend",
+                "displayName": "Trend line",
+                "displayNameKey": "C_trend"
+              },
+              {
+                "value": "quadrant",
+                "displayName": "Quadrants",
+                "displayNameKey": "C_quadrant"
+              },
+              {
+                "value": "parallel",
+                "displayName": "Parallel coordinates",
+                "displayNameKey": "C_parallel"
+              },
+              {
+                "value": "similar",
+                "displayName": "Similarity table",
+                "displayNameKey": "C_similar"
+              },
+              {
+                "value": "bignum",
+                "displayName": "Big number",
+                "displayNameKey": "C_bignum"
+              },
+              {
+                "value": "bigline",
+                "displayName": "Number and sparkline",
+                "displayNameKey": "C_bigline"
+              },
+              {
+                "value": "tablebar",
+                "displayName": "Table with bars",
+                "displayNameKey": "C_tablebar"
+              },
+              {
+                "value": "tablespark",
+                "displayName": "Table with sparklines",
+                "displayNameKey": "C_tablespark"
+              },
+              {
+                "value": "progress",
+                "displayName": "Progress bars",
+                "displayNameKey": "C_progress"
+              },
+              {
+                "value": "cards",
+                "displayName": "Status cards",
+                "displayNameKey": "C_cards"
               }
             ]
           }

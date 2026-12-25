@@ -13,7 +13,7 @@ export function ticks(min: number, max: number, count = 4): number[] {
 }
 
 const M = 60000, H = 60 * M, D = 24 * H;
-const STEPS = [M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 6 * H, 12 * H, D, 2 * D, 7 * D, 14 * D, 30 * D, 91 * D, 182 * D, 365 * D];
+const STEPS = [M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 4 * H, 6 * H, 12 * H, D, 2 * D, 3 * D, 4 * D, 7 * D, 14 * D, 30 * D, 91 * D, 182 * D, 365 * D];
 const two = (n: number) => String(n).padStart(2, "0");
 export const day0 = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 

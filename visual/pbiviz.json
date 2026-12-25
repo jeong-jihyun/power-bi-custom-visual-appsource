@@ -4,7 +4,7 @@
     "displayName": "SIGNALBOARD",
     "guid": "signalboardJJH7C41E09A5B2D4F6E8A1B3C5D7E9F0A2B",
     "visualClassName": "Visual",
-    "version": "0.2.0.0",
+    "version": "0.3.0.0",
     "description": "시간에 따라 변하는 값이 기준을 언제부터 몇 분간 벗어났는지 보여 주는 차트",
     "supportUrl": "https://github.com/jeong-jihyun/power-bi-custom-visual-appsource",
     "gitHubUrl": "https://github.com/jeong-jihyun/power-bi-custom-visual-appsource"
@@ -17,5 +17,5 @@
   "capabilities": "capabilities.json",
   "dependencies": null,
   "stringResources": [],
-  "version": "0.2.0.0"
+  "version": "0.3.0.0"
 }

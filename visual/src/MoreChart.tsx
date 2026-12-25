@@ -1,0 +1,87 @@
+import { memo, useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { DEF, type Need } from "./more";
+import { BL, Pen, RD, type Data, type Tip, type XY } from "./pen";
+import type { TEXT } from "./text";
+
+type T = (typeof TEXT)["ko"] | (typeof TEXT)["en"];
+/** 이 데이터로 그릴 수 없으면 까닭을 돌려준다. 빈 그림을 보여 주지 않는다. */
+export function missing(need: Need, d: Data): Exclude<Need, ""> | null {
+  if ((need === "b" || need === "r" || need === "i") && !d.i.hasBase) return "b";
+  if (need === "r" && !d.byRatio) return "r";
+  if (need === "i" && !d.i.found.intervals.length) return "i";
+  return need === "c" && !d.cycle ? "c" : null;
+}
+function draw(id: string, d: Data, w: number, h: number, mini: boolean, sel = -1): Pen | null {
+  const pen = new Pen(d, w, h, mini); pen.sel = sel;
+  try { (DEF.get(id)?.draw ?? BASIC[id])(pen); return pen; } catch { return null; }
+}
+function Shapes({ pen }: { pen: Pen }) {
+  return <>{pen.nodes.map((n, i) => (n.tag === "text"
+    ? <text key={i} x={n.x} y={n.y} textAnchor={n.anchor} className={n.cls || undefined} style={n.sw ? { fontSize: n.sw } : undefined}>{n.s}</text>
+    : <path key={i} d={n.d} strokeDasharray={n.dash} strokeLinejoin="round" strokeLinecap={n.dash ? "butt" : "round"} style={{ fill: n.fill ?? "none", stroke: n.stroke ?? "none", strokeWidth: n.sw, opacity: n.op }} />))}</>;
+}
+
+/** 기본 6종의 작은 그림. 큰 그림은 Chart.tsx가 그린다. */
+const BASIC: Record<string, (c: Pen) => void> = {
+  line: (c) => { const Y = c.vAxis(); c.tAxis(); c.zones(); c.series(Y); c.baseline(Y); },
+  area: (c) => { const Y = c.vAxis(true), X = c.tAxis(); for (const r of c.runs()) c.area([[X(r[0].t), Y.zero], ...r.map((p): XY => [X(p.t), Y(p.v!)]), [X(r[r.length - 1].t), Y.zero]], BL, 0.3); c.series(Y); },
+  step: (c) => { const Y = c.vAxis(), X = c.tAxis(); for (const r of c.runs()) c.poly(r.flatMap((p, i): XY[] => (i ? [[X(p.t), Y(r[i - 1].v!)], [X(p.t), Y(p.v!)]] : [[X(p.t), Y(p.v!)]])), BL, 1.6); },
+  bar: (c) => { const Y = c.vAxis(true), a = c.d.slots(24), w = c.pw / a.length; a.forEach((s, i) => c.rect(c.l + w * i + w * 0.15, Math.min(Y(s.hi), Y.zero), w * 0.7, Math.abs(Y.zero - Y(s.hi)), s.hot ? RD : BL)); },
+  dot: (c) => { const Y = c.vAxis(), X = c.tAxis(), a = c.some(c.d.all, 160); c.marks(a, (i) => c.dot(X(a[i].t), Y(a[i].v), 1.3)); },
+  range: (c) => { const Y = c.vAxis(), a = c.d.slots(9), w = c.pw / a.length; a.forEach((s, i) => c.rect(c.l + w * i + w * 0.2, Y(s.hi), w * 0.6, Math.max(2, Y(s.lo) - Y(s.hi)), s.hot ? RD : BL, { r: 2 })); },
+};
+/** 목록에 보이는 작은 그림. 받은 데이터로 그린다. */
+export const Thumb = memo(function Thumb({ id, data }: { id: string; data: Data }) {
+  const pen = useMemo(() => (DEF.has(id) && missing(DEF.get(id)!.need, data) ? null : draw(id, data, 96, 56, true)), [id, data]);
+  return <svg viewBox="0 0 96 56" aria-hidden="true">{pen ? <Shapes pen={pen} /> : <path d="M40 28h16" style={{ stroke: "var(--b2)", strokeWidth: 2 }} />}</svg>;
+});
+
+interface Props { id: string; data: Data; width: number; height: number; compact?: boolean; selected: number; onSelect: (i: number) => void; t: T; label: string }
+export function MoreChart({ id, data, width: w, height: h, compact, selected, onSelect, t, label }: Props) {
+  const [at, setAt] = useState<number | null>(null);
+  const lack = missing(DEF.get(id)!.need, data), pen = useMemo(() => (lack ? null : draw(id, data, w, h, false, selected)), [lack, id, data, w, h, selected]);
+  const tips: Tip[] = useMemo(() => {
+    if (!pen) return [];
+    if (!pen.hover) return pen.tips;
+    return data.i.points.map((p) => ({ x: pen.X(p.t), y: pen.t, s: [data.name.full(p.t), `${t.value} ${p.v === null ? t.blank : data.i.format(p.v)}`, ...(p.b === null ? [] : [`${t.baseline} ${data.i.format(p.b)}`])] }));
+  }, [pen, data, t]);
+  if (!pen) return <div className="lack" style={{ minHeight: h }} data-kind={id}><p>{lack ? t.lack[lack] : t.broken}</p></div>;
+
+  const near = (e: PointerEvent<SVGSVGElement>): number | null => {
+    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (pen.hover) { // 시간 순서라 반씩 줄여 찾는다
+      let a = 0, b = tips.length - 1;
+      while (b - a > 1) { const m = (a + b) >> 1; if (tips[m].x < x) a = m; else b = m; }
+      return Math.abs(tips[a].x - x) <= Math.abs(tips[b].x - x) ? a : b;
+    }
+    let best = 44, hit: number | null = null, size = Infinity;
+    tips.forEach((q, i) => {
+      if (q.box) { const s = (q.box[2] - q.box[0]) * (q.box[3] - q.box[1]); if (x >= q.box[0] && x <= q.box[2] && y >= q.box[1] && y <= q.box[3] && s < size) { size = s; hit = i; best = 0; } }
+      const d = Math.hypot(q.x - x, q.y - y); if (d < best) { best = d; hit = i; }
+    });
+    return hit;
+  };
+  const press = (e: PointerEvent<SVGSVGElement>) => {
+    const i = near(e); setAt(i);
+    if (i === null) return;
+    if (tips[i].iv !== undefined) onSelect(tips[i].iv!);
+    else if (pen.hover) { const x = tips[i].x, k = data.i.found.intervals.findIndex((q) => x >= pen.X(q.from) - 10 && x <= pen.X(q.to) + 10); if (k >= 0) onSelect(k); }
+  };
+  const keys = (e: KeyboardEvent) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d && tips.length) { e.preventDefault(); setAt(at === null ? 0 : Math.max(0, Math.min(tips.length - 1, at + d))); }
+    if (e.key === "Escape") setAt(null);
+  };
+  const q = at === null ? undefined : tips[at];
+  return (
+    <div className="plot" tabIndex={0} role="group" aria-label={`${label} ${tips.length ? t.keys : ""}`} onKeyDown={keys} onBlur={() => setAt(null)}>
+      <svg width={w} height={h} aria-hidden="true" data-kind={id} onPointerMove={(e) => setAt(near(e))} onPointerDown={press} onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}>
+        <Shapes pen={pen} />
+        {q && pen.hover && <line x1={q.x} x2={q.x} y1={pen.t} y2={h - pen.b} className="cross" />}
+        {q && !pen.hover && (q.box ? <rect x={q.box[0]} y={q.box[1]} width={q.box[2] - q.box[0]} height={q.box[3] - q.box[1]} className="mark" /> : <circle cx={q.x} cy={q.y} r="7" className="mark" />)}
+      </svg>
+      {pen.note && !compact && <p className="desc">{pen.note.trim()}</p>}
+      {q && <div className="tip" style={{ top: Math.max(4, Math.min(h - 96, pen.hover ? pen.t : q.y - 40)), ...(q.x > w / 2 ? { right: w - q.x + 14 } : { left: q.x + 14 }) }} aria-live="polite"><b>{q.s[0]}</b>{q.s.slice(1).map((s) => <p key={s}>{s}</p>)}</div>}
+    </div>
+  );
+}
