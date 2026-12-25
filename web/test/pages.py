@@ -37,7 +37,7 @@ with sync_playwright() as p:
             if s.evaluate("e => e.scrollWidth > e.clientWidth + 2"):
                 if " r" not in s.get_attribute("class"): bad.append(f"{w} 더 있다는 표시")
                 g.mouse.move(r["x"] + r["width"] - 30, r["y"] + 20); g.mouse.down(); g.mouse.move(r["x"] + 40, r["y"] + 20, steps=6); g.mouse.up(); g.wait_for_timeout(80)
-                if s.evaluate("e => e.scrollLeft") < 100 or g.locator("[data-g=all]").get_attribute("aria-pressed") != "true": bad.append(f"{w} 밀기")
+                if s.evaluate("e => e.scrollLeft < Math.min(100, e.scrollWidth - e.clientWidth - 2)") or g.locator("[data-g=all]").get_attribute("aria-pressed") != "true": bad.append(f"{w} 밀기")
             # 언어를 바꿔도 메뉴가 그대로 있고, 새로고침해도 남는다
             g.click("#turn"); g.wait_for_timeout(100); g.reload(); g.wait_for_selector("nav a")
             if g.locator("nav a").first.inner_text() != ("Try" if lang == "ko" else "확인"): bad.append(f"{w} 언어가 남지 않음")
@@ -59,6 +59,21 @@ with sync_playwright() as p:
                 if shots and path == "/guide":
                     for i in range(6): g.screenshot(path=shots / f"guide_{i + 1}.png"); g.click("#gx"); g.wait_for_timeout(150)
         g.close()
+    # PC에서 스크롤 막대가 있든 없든 제목과 상자의 왼쪽, 오른쪽 끝이 모든 페이지에서 같아야 한다
+    pc = p.chromium.launch(ignore_default_args=["--hide-scrollbars"])
+    for w in (1280, 1440, 1700, 1920):
+        g = pc.new_page(viewport={"width": w, "height": 900}, locale="ko-KR"); edge = None
+        for path, ko, _ in PAGES:
+            g.goto(url + path); g.wait_for_selector("main h1"); g.wait_for_timeout(500)
+            x = g.evaluate("() => { const h = document.querySelector('main h1').getBoundingClientRect().left, a = [...document.querySelectorAll('main .stage, main .guide, main .boxes, main .grid112')][0].getBoundingClientRect(); return [h, a.left, a.right].map(Math.round); }"); edge = edge or x
+            if x != edge: bad.append(f"PC {w} {ko} 폭이나 자리 {x} {edge}")
+            if path == "/charts":
+                f = g.locator(".find").bounding_box()
+                if [round(f["x"]), round(f["x"] + f["width"])] != edge[1:]: bad.append(f"PC {w} 가로줄이 튀어나옴")
+                if w >= 1700 and g.locator(".find .slide").evaluate("e => e.scrollWidth > e.clientWidth"): bad.append(f"PC {w} 갈래 단추 잘림")
+            if shots and w == 1700: g.screenshot(path=shots / f"wide_{path.strip('/') or 'try'}.png")
+        g.close()
+    pc.close()
     g = b.new_page(locale="ko-KR")
     for old, new in (("/gallery.html", "/charts"), ("/about.html", "/about"), ("/support.html", "/support"), ("/privacy.html?lang=en", "/privacy"), ("/#install", "/guide"), ("/index.html", "/")):
         g.goto(url + old); g.wait_for_selector("nav a"); now = g.evaluate("location.pathname")
