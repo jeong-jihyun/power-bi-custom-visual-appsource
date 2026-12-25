@@ -27,7 +27,7 @@ export const TEXT = {
     dur: (d: number, h: number, m: number, s: number) => [d && `${d}일`, h && `${h}시간`, m && `${m}분`, s && `${s}초`],
     report: (name: string, r: string, n: string) => `${name}, ${r}: 기준을 벗어난 구간 ${n}개`, line: (r: string, d: string, b: string, p: string, x: string) => `- ${r} (${d}): 최고 ${p}, ${x} (기준 ${b})`, reportNone: (name: string, r: string) => `${name}, ${r}: 기준을 벗어난 구간 없음`, note: "이상 후보예요. 장애 확정이나 원인 진단이 아니에요.",
     msg: {
-      empty: ["시간과 측정값을 넣어 주세요", "오른쪽 데이터 창에서 항목을 끌어다 ‘시간’과 ‘측정값’ 칸에 놓으면 차트가 그려져요."],
+      empty: ["시간과 측정값을 넣어 주세요", "고장이 아니라 데이터를 기다리고 있어요. 데이터가 없으면 위쪽 ‘홈’의 ‘데이터’에서 파일을 먼저 불러오고, 오른쪽 데이터 창의 항목을 ‘시간’과 ‘측정값’ 칸에 끌어다 놓아 주세요."],
       "need-time": ["시간 항목이 필요해요", "측정한 시각이 든 항목을 ‘시간’ 칸에 놓아 주세요."],
       "need-value": ["측정값 항목이 필요해요", "살펴볼 숫자 항목을 ‘측정값’ 칸에 놓아 주세요."],
       "bad-time": ["시각을 읽지 못했어요", "‘시간’ 칸에서 항목 옆 화살표를 누르고 ‘날짜 계층 구조’ 대신 항목 이름을 골라 주세요. 연도나 월만으로는 그릴 수 없어요."],
@@ -60,7 +60,7 @@ export const TEXT = {
     dur: (d: number, h: number, m: number, s: number) => [d && `${d} d`, h && `${h} h`, m && `${m} min`, s && `${s} s`],
     report: (name: string, r: string, n: string) => `${name}, ${r}: ${n} intervals above baseline`, line: (r: string, d: string, b: string, p: string, x: string) => `- ${r} (${d}): peak ${p}, ${x} (baseline ${b})`, reportNone: (name: string, r: string) => `${name}, ${r}: no intervals above baseline`, note: "Anomaly candidates, not confirmed incidents or root causes.",
     msg: {
-      empty: ["Add a time and a value", "Drag fields from the Data pane into Time and Value to draw the chart."],
+      empty: ["Add a time and a value", "This visual is waiting for data. If you have none yet, load a file from Home, Get data. Then drag fields from the Data pane into Time and Value."],
       "need-time": ["A time field is needed", "Drop the field with measurement times into Time."],
       "need-value": ["A value field is needed", "Drop the number you want to watch into Value."],
       "bad-time": ["Couldn’t read the times", "In Time, open the arrow next to the field and pick the field name instead of Date Hierarchy. A year or month alone can’t be drawn."],

@@ -63,3 +63,10 @@ function mockup() {
 }
 document.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => scrollTo(0, 0)));
 addEventListener("hashchange", go); go();
+// 사용법: 한 번에 한 단계만 보여 준다
+{
+  const all = [...document.querySelectorAll(".gs")]; let at = 0; try { at = Math.min(all.length - 1, +sessionStorage.getItem("sb-step") || 0); } catch { /* 저장이 막힘 */ }
+  const show = (i, move) => { at = i; all.forEach((e, k) => (e.hidden = k !== i)); $("gn").textContent = `${i + 1} / ${all.length} 단계`; $("gd").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === i ? "step" : "false")); $("gp").disabled = !i; $("gx").textContent = i === all.length - 1 ? "처음부터 다시" : "다 했어요, 다음"; try { sessionStorage.setItem("sb-step", i); } catch { /* 저장이 막힘 */ } if (move) scrollTo(0, 0); };
+  $("gd").append(...all.map((e, k) => { const b = document.createElement("button"); b.setAttribute("aria-label", `${k + 1}단계: ${e.querySelector("h2").textContent}`); b.textContent = k + 1; b.onclick = () => show(k, true); return b; }));
+  $("gp").onclick = () => show(at - 1, true); $("gx").onclick = () => show((at + 1) % all.length, true); show(at);
+}
