@@ -5,11 +5,16 @@ import { DEF, MORE, type Group } from "./more";
 import { Data } from "./pen";
 import { span, timeLabel } from "./draw";
 import { find, type Interval } from "./find";
+import { merge, type Part } from "./groups";
 import type { Column, Received } from "./receive";
 import { TEXT, type Lang } from "./text";
 
 export interface Contrast { fg: string; bg: string; pick: string }
 export interface AppProps {
+  /** 구분 칸에 항목이 있을 때 구분마다의 데이터 */
+  parts?: Part[]; groupName?: string; fixed: number | null; size?: Map<number, number>;
+  /** 고른 구간으로 보고서의 다른 차트를 거른다. null이면 푼다. */
+  onFilter?: (range: { from: number; to: number; group: string | null } | null) => void; /** 바깥에서 선택이 풀릴 때마다 커지는 수 */ cleared?: number;
   data: Received; width: number; height: number; lang: Lang; theme: "light" | "dark";
   format: (n: number) => string; contrast?: Contrast;
   /** 몇 번 연속 넘어야 구간으로 볼지, 처음 보일 차트, 오르는 신호를 보일지 */
@@ -17,9 +22,10 @@ export interface AppProps {
   /** 파워BI가 다 보내지 못한 데이터가 남아 있음 */
   more?: boolean;
 }
+const NONE: Part[] = [];
 const ROWS = 100, LIST = 30;
 type Tab = "iv" | "ch" | "da";
-const BASIC = new Set<string>(KINDS), GROUPS: Group[] = ["time", "base", "iv", "cycle", "dist", "rel", "num"];
+const BASIC = new Set<string>(KINDS), GROUPS: Group[] = ["time", "base", "iv", "cycle", "dist", "rel", "cmp", "num"];
 const known = (id: string) => (BASIC.has(id) || DEF.has(id) ? id : "line");
 
 /** 파워BI처럼 격리된 창에서는 새 복사 방식(clipboard)이 막힌다. 되는 방식부터 해 보고, 둘 다 안 되면 직접 고르게 한다. */
@@ -34,12 +40,21 @@ async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
-export function App({ data, width, height, lang, theme, format, contrast, more, min, first, rise }: AppProps) {
+export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size: onlySize, onFilter, cleared = 0, width, height, lang, theme, format, contrast, more, min, first, rise }: AppProps) {
   const t = TEXT[lang], n = (x: number) => x.toLocaleString(lang === "ko" ? "ko-KR" : "en-US");
   const nameOf = (id: string): [string, string] => DEF.get(id)?.[lang] ?? t.kinds[id];
   const size = width < 620 ? "phone" : width < 1000 ? "fold" : "pc", tiny = height < 300 || width < 240;
   const [copied, setCopied] = useState<"" | "ok" | "manual">(""), [tab, setTab] = useState<Tab>("iv"), [kind, setKind] = useState(known(first)), [group, setGroup] = useState<Group | "all">("time"), [word, setWord] = useState(""), [pick, setPick] = useState<number | null>(null);
   const box = useRef<HTMLTextAreaElement>(null), head = useRef<HTMLHeadingElement>(null);
+  const [see, setSee] = useState<string | null>(null), [filtered, setFiltered] = useState(false);
+  const finds = useMemo(() => parts.map((p) => find(p.data.points, min, false)), [parts, min]);
+  // 처음에는 가장 크게 벗어난 구분을 보여 준다. 서로 다른 구분을 마음대로 더하지 않는다.
+  const first1 = useMemo(() => { let best = 0, top = -Infinity; finds.forEach((f, i) => { const q = f.intervals[f.worst], z = q ? q.ratio ?? q.diff : -Infinity; if (parts[i].data.status === "ready" && z > top) { top = z; best = i; } }); if (top === -Infinity) best = Math.max(0, parts.findIndex((p) => p.data.status === "ready")); return parts[best]?.name; }, [finds, parts]);
+  const names = parts.map((p) => p.name), now = see !== null && (see === "+" || see === "~" || names.includes(see.slice(1))) ? see : first1 === undefined ? "" : "=" + first1;
+  const part = useMemo(() => (!parts.length ? null : now === "+" || now === "~" ? merge(parts, now === "+" ? "sum" : "avg", byNumber) : parts.find((p) => "=" + p.name === now)!), [parts, now, byNumber]);
+  const data = part?.data ?? only, amount = part ? part.size : onlySize, label0 = !part ? "" : now === "+" ? t.sumAll : now === "~" ? t.avgAll : part.name;
+  useEffect(() => { setPick(null); setFiltered(false); }, [now]);
+  useEffect(() => setFiltered(false), [cleared]);
   const { points, status, fixed, count } = data, hasBase = data.baselineFrom !== "none";
   useEffect(() => setKind(known(first)), [first]);
   useEffect(() => setCopied(""), [points, min, lang]);
@@ -49,17 +64,18 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
     for (const p of points) if (p.v !== null) { if (p.v < lo) lo = p.v; if (p.v > hi) hi = p.v; if (p.b !== null) { both++; if (p.v > p.b) over++; } }
     return { lo, hi, over, both };
   }, [points]);
-  const style = contrast && ({ "--p": contrast.bg, "--c": contrast.bg, "--b": contrast.fg, "--b2": contrast.fg, "--t": contrast.fg, "--m": contrast.fg, "--act": contrast.pick, "--onact": contrast.bg, "--as": contrast.bg, "--sub": contrast.bg, "--blue": contrast.fg, "--org": contrast.pick, "--red": contrast.pick, "--warn": contrast.bg } as CSSProperties);
+  const style = contrast && ({ "--p": contrast.bg, "--c": contrast.bg, "--b": contrast.fg, "--b2": contrast.fg, "--t": contrast.fg, "--m": contrast.fg, "--act": contrast.pick, "--onact": contrast.bg, "--as": contrast.bg, "--sub": contrast.bg, "--blue": contrast.fg, "--org": contrast.pick, "--red": contrast.pick, "--warn": contrast.bg, ...Object.fromEntries([100, 75, 55, 40, 28, 18].map((p, i) => [`--h${i + 1}`, `color-mix(in srgb, ${contrast.fg} ${p}%, ${contrast.bg})`])) } as CSSProperties);
   const lasting = (ms: number) => {
     const s = Math.round(ms / 1000), parts = t.dur(Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60).filter(Boolean);
     return parts.slice(0, 2).join(" ") || t.once;
   };
-  const shape = useMemo(() => (status === "ready" ? new Data({ points, found, hasBase, format, ko: lang === "ko", lasting }) : null)!, [points, found, hasBase, format, lang, status]);
+  const shape = useMemo(() => (status === "ready" ? new Data({ points, found, hasBase, format, ko: lang === "ko", lasting, size: amount, parts: parts.length ? parts.flatMap((p, i) => (p.data.count ? [{ name: p.name, points: p.data.points, found: finds[i], size: p.size }] : [])) : undefined }) : null)!, [points, found, hasBase, format, lang, status, amount, parts, finds]);
   const root = `sbd ${size} ${theme}${contrast ? " contrast" : ""}${tiny ? " tiny" : ""}`;
 
+  const chooser = parts.length > 0 && <label className="see"><span>{t.see(groupName ?? "")}</span><select value={now} onChange={(e) => { if (filtered) onFilter?.(null); setSee(e.target.value); }}>{parts.map((p, i) => <option key={p.name} value={"=" + p.name}>{p.name}{t.cnt(finds[i].intervals.length)}</option>)}{parts.length > 1 && <><option value="+">{t.sumAll}</option><option value="~">{t.avgAll}</option></>}</select></label>;
   if (status !== "ready") {
     const [title, body] = t.msg[status];
-    return <div className={root + " msg"} style={style} data-status={status}><div className="blank"><b>{title}</b><p>{body}</p></div></div>;
+    return <div className={root + " msg"} style={style} data-status={status}><div className="blank">{chooser}<b>{title}</b><p>{body}</p></div></div>;
   }
   const first0 = points[0].t, last0 = points[points.length - 1].t, name = timeLabel(first0, last0), dates = timeLabel(first0, last0 + 400 * 864e5);
   const at = (x: { from: number; to: number }) => span(name.full, x.from, x.to);
@@ -67,7 +83,8 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
   const { intervals, rises, worst } = found, chosen = intervals.findIndex((q) => q.from === pick), sel = chosen >= 0 ? chosen : worst, cur = intervals[sel];
   const pad = size === "phone" ? 10 : 14, inner = width - 2 * pad - 2, chartW = Math.max(120, Math.floor((size === "pc" ? inner - 340 - 14 : inner) - 18));
   const label = `${data.value?.name}. ${t.summary(n(count), format(sum.lo), format(sum.hi))}`;
-  const select = (i: number) => { setPick(intervals[i].from); setTab("iv"); };
+  const select = (i: number) => { const q = intervals[i]; setPick(q.from); setTab("iv"); if (onFilter) { onFilter({ from: q.from, to: q.to, group: now.startsWith("=") ? now.slice(1) : null }); setFiltered(true); } };
+  const release = () => { onFilter?.(null); setFiltered(false); };
   const chart = (h: number) => (BASIC.has(kind)
     ? <TimeChart key={kind} {...{ points, found, hasBase, format, t, label }} kind={kind as Kind} selected={sel} onSelect={select} compact={tiny} caption={(ms) => t.rangeD(lasting(ms))} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />
     : <MoreChart key={kind} {...{ t, label }} id={kind} data={shape} selected={sel} onSelect={select} compact={tiny} width={tiny ? Math.max(100, width - 8) : chartW} height={h} />);
@@ -75,9 +92,10 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
   if (tiny) return <div className={root} style={style} data-status={status}>{chart(Math.max(70, height - 6))}</div>;
 
   // 보고서에 붙일 문장에는 날짜를 꼭 넣는다. 시각만 있는 데이터(1899년으로 옴)는 날짜가 없으므로 뺀다.
+  const title0 = label0 ? `${data.value!.name} (${label0})` : data.value!.name;
   const whole = new Date(first0).getFullYear() < 1900 ? at({ from: first0, to: last0 }) : span(dates.full, first0, last0);
   const table = () => [[data.time?.name, data.value?.name, ...(hasBase ? [data.baseline?.name ?? t.baseline] : [])].join("\t"), ...points.map((p) => [name.full(p.t), p.v ?? "", ...(hasBase ? [p.b ?? ""] : [])].join("\t"))].join("\n");
-  const report = () => (intervals.length ? [t.report(data.value!.name, whole, n(intervals.length)), ...intervals.map((q) => t.line(at(q), lasting(q.ms), format(q.base), format(q.peak), big(q))), t.note].join("\n") : t.reportNone(data.value!.name, whole));
+  const report = () => (intervals.length ? [t.report(title0, whole, n(intervals.length)), ...intervals.map((q) => t.line(at(q), lasting(q.ms), format(q.base), format(q.peak), big(q))), t.note].join("\n") : t.reportNone(title0, whole));
   const text = hasBase ? report : table;
   const copy = async () => {
     const ok = await copyText(text());
@@ -101,17 +119,19 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
     <div className={root} style={style} data-status={status}>
       <section className="hero">
         <div>
+          {chooser}
           <h3>{a}<em className={hasBase ? "bad" : ""}>{b}</em>{c}</h3>
-          <p>{cur && <>{t.worst(at(intervals[worst]), big(intervals[worst]))}<br /></>}{data.value?.name}, {at({ from: first0, to: last0 })}</p>
+          <p>{cur && <>{t.worst(at(intervals[worst]), big(intervals[worst]))}<br /></>}{title0}, {at({ from: first0, to: last0 })}</p>
           <button className="btn pri" onClick={copy}>{copied === "ok" ? t.copied : hasBase ? t.copyI : t.copy}</button>
           {copied === "manual" && <><p>{t.manual}</p><textarea ref={box} readOnly value={text()} rows={4} aria-label={t.copy} /></>}
         </div>
         <dl className="card facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </section>
+      {filtered && cur && <p className="note filter"><span>{t.filtering(at(cur))}</span><button className="btn" onClick={release}>{t.unfilter}</button></p>}
       {more && <p className="note">{t.more(n(points.length + fixed.duplicated + fixed.noTime))}</p>}
       <div className="two">
         <section className="card pre">
-          <h4 ref={head}>{data.value?.name} · {kindName}</h4>{kindText && <p className="desc">{kindText}</p>}
+          <h4 ref={head}>{title0} · {kindName}</h4>{kindText && <p className="desc">{kindText}</p>}
           {basic && <ul className="key"><li><i className={flat ? "sq" : ""} />{t.value}</li>{flat && intervals.length > 0 && <li><i className="sq hot" />{kind === "range" ? t.overKeyR : t.overKey}</li>}{hasBase && kind !== "range" && <li><i className="ba" />{t.baseline}</li>}{up && kind !== "range" && <li><i className="tri" />{t.riseKey}</li>}</ul>}
           {chart(size === "phone" ? 240 : 330)}
           {!hasBase && basic && <p className="warnbox">{t.noBase}</p>}
@@ -126,7 +146,7 @@ export function App({ data, width, height, lang, theme, format, contrast, more, 
           <div className="tabset" role="tablist">{(["iv", "ch", "da"] as Tab[]).map((k) => <button key={k} role="tab" data-tab={k} aria-selected={tab === k} onClick={() => setTab(k)}>{t.tabs[k]}{k === "da" && notes.length > 0 && <i className="pip" />}</button>)}</div>
           {tab === "iv" && <div className="panel">
             {!hasBase ? <p className="empty">{t.noBase}</p> : !cur ? <p className="empty">{t.noIv}</p> : <>
-              <div className="picks">{listed.map((i) => { const q = intervals[i]; return <button key={q.from} className="pick" aria-pressed={i === sel} onClick={() => setPick(q.from)}><span className="tile">{i + 1}</span><span><b>{at(q)}</b><small>{lasting(q.ms)}, {t.det[2]} {format(q.peak)}</small></span><strong>{short(q)}</strong></button>; })}</div>
+              <div className="picks">{listed.map((i) => { const q = intervals[i]; return <button key={q.from} className="pick" aria-pressed={i === sel} onClick={() => (filtered && i === sel ? release() : select(i))}><span className="tile">{i + 1}</span><span><b>{at(q)}</b><small>{lasting(q.ms)}, {t.det[2]} {format(q.peak)}</small></span><strong>{short(q)}</strong></button>; })}</div>
               {listed.length < intervals.length && <p className="desc flat">{t.many(n(LIST))}</p>}
               <dl className="det">{[at(cur), lasting(cur.ms), `${format(cur.peak)} (${name.full(points[cur.p].t)})`, format(cur.base), "+" + format(cur.diff)].map((v, i) => <div key={i}><dt>{t.det[i]}</dt><dd>{v}</dd></div>)}</dl>
               <p className="desc flat">{t.note}</p></>}

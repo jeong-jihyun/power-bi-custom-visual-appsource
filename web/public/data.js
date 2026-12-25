@@ -8,11 +8,14 @@ const messy = [...all.slice(40), ...all.slice(0, 40)].map((i) => [at(i), i >= 30
 messy.push([at(50), V[50], B[50]]);
 const big = () => { const t0 = Date.UTC(2026, 0, 1); return table(HEAD, Array.from({ length: 30000 }, (_, i) => { const d = new Date(t0 + i * 900000).toISOString(); return [d.slice(0, 16).replace("T", " "), Math.round(260 + Math.sin(i / 96 * 6.28) * 40 + Math.sin(i * 1.7) * 14 + (i % 4111 === 9 ? 400 : 0)), 380]; })); };
 const month = () => table(HEAD, Array.from({ length: 720 }, (_, i) => { const h = i % 24, d = Math.floor(i / 24), busy = d % 7 < 5 && ((h >= 10 && h <= 12 && (d * 7) % 5 < 2) || (h >= 19 && h <= 21 && d % 6 === 3)); return [`2026-11-${two(d + 1)} ${two(h)}:00`, Math.round(210 + Math.sin((h - 6) / 24 * 6.28) * 45 + Math.sin(i * 1.7) * 9 + (busy ? 110 + (d * 37 + h * 19) % 190 : 0)), 310]; }));
+const SHOPS = [["강남", 1.15, 31], ["판교", 1, 24], ["부산", 0.9, 19], ["대구", 0.8, 15], ["광주", 0.72, 11]];
+const shops = () => table([HEAD[0], "지점", HEAD[1], HEAD[2], "처리 건수"], all.flatMap((i) => SHOPS.map(([n, k, c], j) => { const q = V[(i + j * 17) % N], calm = q > 320 && j % 2 ? 262 + (q % 20) : q; return [at(i), n, Math.round(calm * k), B[i], Math.max(1, Math.round(c * (1 + Math.sin(i / 9 + j * 1.9) * 0.45)))]; })));
 export const SAMPLES = [
   ["ok", "정상 데이터", () => table(HEAD, all.map((i) => [at(i), V[i], B[i]]))],
   ["nobase", "기준값 없음", () => table(HEAD.slice(0, 2), all.map((i) => [at(i), V[i]]))],
   ["messy", "뒤섞이고 빈 데이터", () => table(HEAD, messy)],
   ["month", "한 달치", month],
+  ["shops", "지점별", shops],
   ["big", "3만 개", big],
   ["few", "3개뿐", () => table(HEAD, [0, 1, 2].map((i) => [at(i), V[i], B[i]]))],
   ["year", "연도만 있음", () => table(["연도", "매출"], [[2022, 120], [2023, 180], [2024, 150], [2025, 210], [2026, 260]])],
@@ -39,5 +42,8 @@ export function read(text) {
   const isBase = (c) => /기준|baseline|threshold/i.test(c.name), t = cols.find((c) => c.kind === "date") ?? cols[0];
   t.role = "time"; const b = cols.find((c) => c !== t && c.kind === "number" && isBase(c)); if (b) b.role = "baseline";
   const v = cols.find((c) => !c.role && c.kind === "number") ?? cols.find((c) => !c.role); if (v) v.role = "value";
+  // 되풀이되는 글자 열은 구분, 건수나 수량이 든 숫자 열은 크기
+  const g = cols.find((c) => !c.role && c.kind === "text" && new Set(c.values).size > 1 && new Set(c.values).size < c.values.length); if (g) g.role = "group";
+  const s = cols.find((c) => !c.role && c.kind === "number" && /건수|수량|count|qty/i.test(c.name)); if (s) s.role = "size";
   return cols;
 }

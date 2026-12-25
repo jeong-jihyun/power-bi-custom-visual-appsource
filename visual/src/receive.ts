@@ -9,7 +9,7 @@ export interface Point {
 }
 /** 파워BI가 건네준 항목 하나 */
 export interface Column { name: string; values: readonly unknown[]; format?: string }
-export interface Input { time?: Column; value?: Column; baseline?: Column }
+export interface Input { time?: Column; value?: Column; baseline?: Column; /** 크기(처리 건수 등) */ size?: Column; /** 구분 항목 이름과, 구분마다의 항목 */ group?: string; series?: { name: string; value?: Column; baseline?: Column; size?: Column }[] }
 export type Status = "ready" | "empty" | "need-time" | "need-value" | "bad-time" | "no-data" | "no-value" | "few";
 export type BaselineFrom = "field" | "number" | "none";
 

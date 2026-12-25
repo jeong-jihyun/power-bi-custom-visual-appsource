@@ -14,6 +14,12 @@
   --red: #b3261e;
   --warn: #fff4ce;
   --sub: rgba(0, 20, 60, 0.045);
+  --h1: #0f6cbd;
+  --h2: #df7338;
+  --h3: #8250c4;
+  --h4: #5aa7ea;
+  --h5: #ad7a1e;
+  --h6: #c2417c;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -43,6 +49,12 @@
   --red: #ff99a4;
   --warn: #433519;
   --sub: rgba(255, 255, 255, 0.06);
+  --h1: #3b7dd8;
+  --h2: #d9753c;
+  --h3: #8a60cc;
+  --h4: #5ba3e4;
+  --h5: #b07f30;
+  --h6: #c9588a;
 }
 .sbd.phone {
   padding: 10px;
@@ -617,6 +629,47 @@
   border-color: var(--act);
   color: var(--onact);
   font-weight: 600;
+}
+.sbd .see {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--m);
+}
+.sbd .see select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--b);
+  border-bottom-color: var(--b2);
+  border-radius: 5px;
+  background: var(--p);
+  color: var(--t);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.sbd.msg .see {
+  justify-content: center;
+}
+.sbd .filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sbd .filter .btn {
+  flex: none;
+  margin: 0;
+}
+.sbd svg text.v.on2 {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 2.5px;
+  paint-order: stroke;
 }
 .sbd .lack {
   display: grid;

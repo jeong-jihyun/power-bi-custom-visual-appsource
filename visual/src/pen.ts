@@ -7,6 +7,9 @@ export interface P { t: number; v: number; b: number | null; hot: boolean }
 export interface Slot { t: number; label: string; full: string; a: P[]; lo: number; hi: number; avg: number; base: number | null; hot: boolean }
 export interface Row { t: number; label: string; a: P[] }
 export interface Node { tag: "path" | "text"; d?: string; x?: number; y?: number; s?: string; anchor?: "start" | "middle" | "end"; cls?: string; fill?: string; stroke?: string; sw?: number; dash?: string; op?: number }
+/** 구분 하나. total은 크기 칸(없으면 측정값)을 더한 것, first는 앞 절반의 합 */
+export interface Group { name: string; color: string; total: number; first: number; n: number; hot: number; pts: { t: number; v: number; w: number }[] }
+export interface GSlot { label: string; full: string; w: number[]; avg: (number | null)[] }
 export interface Tip { x: number; y: number; s: string[]; box?: [number, number, number, number]; iv?: number }
 export type XY = [number, number];
 export const BL = "var(--blue)", RD = "var(--red)", OG = "var(--org)", GY = "var(--b2)", GL = "var(--b)", TX = "var(--t)", BG = "var(--p)";
@@ -21,12 +24,14 @@ export const qt = (s: number[], p: number) => { const k = (s.length - 1) * p, i 
 export const up = (a: number[]) => [...a].sort((x, y) => x - y), vals = (a: P[]) => a.map((p) => p.v);
 export const polar = (cx: number, cy: number, r: number, a: number): XY => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
 
-export interface Input { points: Point[]; found: Found; hasBase: boolean; format: (n: number) => string; ko: boolean; lasting: (ms: number) => string }
+export interface Input { points: Point[]; found: Found; hasBase: boolean; format: (n: number) => string; ko: boolean; lasting: (ms: number) => string; /** 크기 칸 */ size?: Map<number, number>; /** 구분마다의 데이터 */ parts?: { name: string; points: Point[]; found: Found; size?: Map<number, number> }[] }
 
 /** 크기가 바뀌어도 다시 계산하지 않는 부분 */
 export class Data {
   all: P[]; lo: number; hi: number; t0: number; t1: number; byRatio: boolean; name: ReturnType<typeof timeLabel>;
   cycle: { unit: "h" | "d" | "w" | "y"; len: number; rows: Row[]; from: number; to: number } | null;
+  /** 비율 차트용(많으면 5개와 기타), 비교 차트용(큰 것 6개) */
+  /** 마지막 시간 칸이 덜 찼는지 */ short = false; groups: Group[] = []; each: Group[] = []; left = 0; sum = 1; private g0 = 0; private g1 = 0;
   private kept = new Map<string, Slot[]>();
   constructor(public i: Input) {
     const { points, found } = i;
@@ -35,6 +40,28 @@ export class Data {
     this.byRatio = i.hasBase && points.every((p) => p.b === null || p.b > 0);
     this.name = timeLabel(this.t0, this.t1);
     this.cycle = this.makeCycle();
+    if (i.parts) this.makeGroups(i.parts);
+  }
+  private makeGroups(parts: NonNullable<Input["parts"]>) {
+    this.g0 = mn(parts.map((p) => p.points[0].t)); this.g1 = mx(parts.map((p) => p.points[p.points.length - 1].t));
+    const mid = (this.g0 + this.g1) / 2, useSize = parts.some((p) => p.size);
+    const all = parts.map((p): Group => {
+      const pts = p.points.flatMap((q) => (q.v === null ? [] : [{ t: q.t, v: q.v, w: useSize ? p.size?.get(q.t) ?? 0 : q.v }])), s = (a: typeof pts) => a.reduce((m, q) => m + q.w, 0);
+      return { name: p.name, color: "", total: s(pts), first: s(pts.filter((q) => q.t <= mid)), n: pts.length, hot: p.found.inside.reduce((m, x) => m + x, 0), pts };
+    }).filter((g) => g.n).sort((a, b) => b.total - a.total);
+    all.forEach((g, i) => { g.color = i < 6 ? `var(--h${i + 1})` : GY; });
+    this.each = all.slice(0, 6); this.left = Math.max(0, all.length - 7);
+    const tail = all.slice(5), add = (k: "total" | "first" | "n" | "hot") => tail.reduce((m, g) => m + g[k], 0);
+    this.groups = all.length > 6 ? [...all.slice(0, 5), { name: this.i.ko ? `기타 ${tail.length}개` : `${tail.length} others`, color: GY, total: add("total"), first: add("first"), n: add("n"), hot: add("hot"), pts: tail.flatMap((g) => g.pts) }] : all;
+    if (all.length <= 6) this.left = 0;
+    this.sum = this.groups.reduce((m, g) => m + g.total, 0) || 1;
+  }
+  /** 구분끼리 같은 시간 칸으로 나눈다 */
+  gslots(max: number): GSlot[] {
+    const name = timeLabel(this.g0, this.g1), step = niceStep(this.g1 - this.g0 || 1, Math.max(1, max - 1)), z = day0(this.g0) + Math.floor((this.g0 - day0(this.g0)) / step) * step, n = Math.floor((this.g1 - z) / step) + 1, k = (t: number) => Math.min(n - 1, Math.floor((t - z) / step)); this.short = this.g1 - (z + (n - 1) * step) < step * 0.6;
+    const w = this.groups.map((g) => { const a = R(n).map(() => 0); for (const p of g.pts) a[k(p.t)] += p.w; return a; });
+    const m = this.each.map((g) => { const a = R(n).map(() => [0, 0]); for (const p of g.pts) { const q = a[k(p.t)]; q[0] += p.v; q[1]++; } return a; });
+    return R(n).map((i) => ({ label: name.tick(z + i * step, step), full: step >= D ? name.full(z + i * step).split(" ")[0] : name.full(z + i * step), w: w.map((a) => a[i]), avg: m.map((a) => (a[i][1] ? a[i][0] / a[i][1] : null)) })).filter((s) => s.avg.some((v) => v !== null) || s.w.some((v) => v));
   }
   /** 되풀이되는 단위로 줄을 나눈다. 이틀이 넘으면 하루씩, 하루 안이면 한 시간씩, 하루에 몇 번 안 재면 한 주씩. */
   private makeCycle(): Data["cycle"] {
@@ -88,7 +115,7 @@ export class Data {
 }
 
 export class Pen {
-  nodes: Node[] = []; tips: Tip[] = []; note = ""; hover = false; X: (t: number) => number = () => 0;
+  nodes: Node[] = []; tips: Tip[] = []; legend: [string, string][] = []; note = ""; hover = false; X: (t: number) => number = () => 0;
   /** 고른 구간 */ sel = -1;
   l = 0; r = 0; t = 0; b = 0; w: number; h: number; mini: boolean; fmt: (n: number) => string; k: (ko: string, en: string) => string;
   private boxes: [number, number, number, number][] = [];
@@ -98,6 +125,8 @@ export class Pen {
   get iv(): Interval[] { return this.d.i.found.intervals; }
   size = (q: Interval) => (this.d.byRatio ? q.ratio! : q.diff);
   short = (q: Interval) => (this.d.byRatio ? this.times(q.ratio!) : "+" + this.fmt(q.diff));
+  /** 비율 차트의 숫자. 크기 칸이 있으면 단위 없이 쓴다. */
+  wfmt = (n: number) => (this.d.i.parts?.some((p) => p.size) ? n.toLocaleString(this.d.i.ko ? "ko-KR" : "en-US", { maximumFractionDigits: 1 }) : this.fmt(n));
   times = (x: number) => { const s = x >= 100 ? Math.round(x).toString() : x.toFixed(1); return this.k(s + "배", s + "×"); };
 
   /** 축 크기만 재고 다시 그릴 때 */

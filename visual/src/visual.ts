@@ -5,7 +5,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
 import { App, type Contrast } from "./App";
-import { receive, type Column, type Input } from "./receive";
+import { parts, sizes } from "./groups";
+import { groupOf, readInput } from "./input";
+import { receive, toTime } from "./receive";
 import { Settings, tidy } from "./settings";
 import "./../style/visual.less";
 
@@ -14,18 +16,6 @@ import IVisual = powerbi.extensibility.visual.IVisual;
 import IVisualHost = powerbi.extensibility.visual.IVisualHost;
 import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructorOptions;
 import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
-
-/** 파워BI가 건네준 묶음에서 세 칸의 항목을 꺼낸다 */
-export function readInput(dv?: DataView): Input {
-  const cat = dv?.categorical?.categories?.[0], input: Input = {};
-  const col = (source: powerbi.DataViewMetadataColumn, values: readonly unknown[]): Column => ({ name: source.displayName, values, format: source.format });
-  if (cat) input.time = col(cat.source, cat.values);
-  for (const v of dv?.categorical?.values ?? []) {
-    if (v.source.roles?.value) input.value = col(v.source, v.values);
-    if (v.source.roles?.baseline) input.baseline = col(v.source, v.values);
-  }
-  return input;
-}
 
 /** 파워BI에서 정한 표시 형식을 그대로 쓴다. 형식이 없으면 소수 둘째 자리까지 */
 export function makeFormat(format: string | undefined, locale: string): (n: number) => string {
@@ -40,6 +30,8 @@ export class Visual implements IVisual {
   private menu: powerbi.extensibility.ISelectionManager;
   private service: FormattingSettingsService;
   private settings = new Settings();
+  private last?: VisualUpdateOptions;
+  private cleared = 0;
 
   constructor(options?: VisualConstructorOptions) {
     if (!options) throw new Error("options");
@@ -47,13 +39,25 @@ export class Visual implements IVisual {
     this.root = createRoot(options.element);
     this.service = new FormattingSettingsService(this.host.createLocalizationManager());
     this.menu = this.host.createSelectionManager();
+    // 책갈피나 보고서의 다른 곳에서 선택이 풀리면 화면의 표시도 지운다
+    this.menu.registerOnSelectCallback((ids) => { if (!ids.length && this.last) { this.cleared++; this.update(this.last); } });
     options.element.addEventListener("contextmenu", (e) => {
       this.menu.showContextMenu({}, { x: e.clientX, y: e.clientY });
       e.preventDefault();
     });
   }
 
+  /** 고른 시간의 데이터로 보고서의 다른 차트를 거른다 */
+  private filter(range: { from: number; to: number; group: string | null } | null): void {
+    const c = this.last?.dataViews?.[0]?.categorical, cat = c?.categories?.[0];
+    if (!range || !cat) { void this.menu.clear(); return; }
+    const column = range.group === null ? undefined : c?.values?.find((v) => groupOf(v.source) === range.group);
+    const ids = cat.values.flatMap((x, i) => { const t = toTime(x); if (t === null || t < range.from || t > range.to) return []; const b = this.host.createSelectionIdBuilder().withCategory(cat, i); return [(column && c?.values ? b.withSeries(c.values, column) : b).createSelectionId()]; });
+    void this.menu.select(ids);
+  }
+
   public update(options: VisualUpdateOptions): void {
+    this.last = options;
     this.host.eventService.renderingStarted(options);
     try {
       const dv = options.dataViews?.[0];
@@ -64,10 +68,11 @@ export class Visual implements IVisual {
       const locale = this.host.locale || "en-US", picked = view.lang.value.value;
       const p = this.host.colorPalette as powerbi.extensibility.ISandboxExtendedColorPalette;
       const contrast: Contrast | undefined = p?.isHighContrast ? { fg: p.foreground.value, bg: p.background.value, pick: p.foregroundSelected.value } : undefined;
-      const data = receive(readInput(dv), byNumber ? n : null);
+      const input = readInput(dv), fixed = byNumber ? n : null, data = receive(input, fixed), groups = input.series ? parts(input, fixed) : undefined;
       // 파워BI가 다 그렸는지 알 수 있게 바로 그린다
       flushSync(() => this.root.render(createElement(App, {
-        data, contrast,
+        data, contrast, fixed, parts: groups, groupName: input.group, size: sizes(input.time, input.size), cleared: this.cleared,
+        onFilter: this.host.hostCapabilities?.allowInteractions === false ? undefined : (r) => this.filter(r),
         width: options.viewport.width, height: options.viewport.height,
         lang: picked === "auto" ? (locale.toLowerCase().startsWith("ko") ? "ko" : "en") : picked as "ko" | "en",
         theme: view.theme.value.value as "light" | "dark",

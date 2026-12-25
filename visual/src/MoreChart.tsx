@@ -4,8 +4,13 @@ import { BL, Pen, RD, type Data, type Tip, type XY } from "./pen";
 import type { TEXT } from "./text";
 
 type T = (typeof TEXT)["ko"] | (typeof TEXT)["en"];
+type Lack = "b" | "r" | "i" | "c" | "g" | "n" | "s";
 /** 이 데이터로 그릴 수 없으면 까닭을 돌려준다. 빈 그림을 보여 주지 않는다. */
-export function missing(need: Need, d: Data): Exclude<Need, ""> | null {
+export function missing(need: Need, d: Data): Lack | null {
+  if (need === "s") return d.i.size ? null : "s";
+  if ((need === "g" || need === "gb" || need === "p") && d.each.length < 2) return "g";
+  if (need === "gb") return d.i.parts!.some((p) => p.points.some((q) => q.b !== null)) ? null : "b";
+  if (need === "p" && (d.each.some((g) => g.pts.some((p) => p.w < 0)) || d.groups.some((g) => g.pts.some((p) => p.w < 0)) || !d.groups.some((g) => g.total > 0))) return "n";
   if ((need === "b" || need === "r" || need === "i") && !d.i.hasBase) return "b";
   if (need === "r" && !d.byRatio) return "r";
   if (need === "i" && !d.i.found.intervals.length) return "i";
@@ -80,6 +85,7 @@ export function MoreChart({ id, data, width: w, height: h, compact, selected, on
         {q && pen.hover && <line x1={q.x} x2={q.x} y1={pen.t} y2={h - pen.b} className="cross" />}
         {q && !pen.hover && (q.box ? <rect x={q.box[0]} y={q.box[1]} width={q.box[2] - q.box[0]} height={q.box[3] - q.box[1]} className="mark" /> : <circle cx={q.x} cy={q.y} r="7" className="mark" />)}
       </svg>
+      {pen.legend.length > 0 && !compact && <ul className="key">{pen.legend.map(([n, c]) => <li key={n}><i className="sq" style={{ background: c }} />{n}</li>)}</ul>}
       {pen.note && !compact && <p className="desc">{pen.note.trim()}</p>}
       {q && <div className="tip" style={{ top: Math.max(4, Math.min(h - 96, pen.hover ? pen.t : q.y - 40)), ...(q.x > w / 2 ? { right: w - q.x + 14 } : { left: q.x + 14 }) }} aria-live="polite"><b>{q.s[0]}</b>{q.s.slice(1).map((s) => <p key={s}>{s}</p>)}</div>}
     </div>

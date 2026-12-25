@@ -1,10 +1,11 @@
 // 갤러리 시안(web/public/gallery.html)에서 승인된 차트. 시간, 측정값, 기준값만으로 그리는 87종.
+import { COMPARE } from "./compare";
 import type { Interval } from "./find";
 import { avg, BG, BL, GY, mn, mx, OG, polar, qt, R, RD, sd, sum, TX, up, vals, type P, type Pen, type Slot, type XY } from "./pen";
 
-/** b: 기준값 필요, r: 0보다 큰 기준값 필요, i: 벗어난 구간 필요, c: 되풀이되는 데이터 필요 */
-export type Need = "" | "b" | "r" | "i" | "c";
-export type Group = "time" | "base" | "iv" | "cycle" | "dist" | "rel" | "num";
+/** g: 구분 필요, gb: 구분과 기준값 필요, p: 구분 필요하고 0 이상만, s: 크기 필요, b: 기준값 필요, r: 0보다 큰 기준값 필요, i: 벗어난 구간 필요, c: 되풀이되는 데이터 필요 */
+export type Need = "" | "b" | "r" | "i" | "c" | "g" | "gb" | "p" | "s";
+export type Group = "time" | "base" | "iv" | "cycle" | "dist" | "rel" | "cmp" | "num";
 export interface Def { id: string; group: Group; ko: [string, string]; en: [string, string]; need: Need; draw: (c: Pen) => void }
 const TAU = Math.PI * 2, DAY = 864e5, lows = (c: Pen) => Math.min(0, c.d.lo), xy = (c: Pen, Y: (v: number) => number, a: Slot[], v: (s: Slot) => number): XY[] => a.map((s) => [c.X(s.t), Y(v(s))]);
 const hot = (s: { hot: boolean }) => (s.hot ? RD : BL);
@@ -130,4 +131,5 @@ export const MORE: Def[] = [
   D("progress", "num", "b", ["진행 막대", "때마다 벗어나지 않은 비율입니다."], ["Progress bars", "Share not in an interval."], (c) => { const g = c.d.cycle && c.d.cycle.unit !== "h" ? c.recent(c.fit(26, 14, 8)).map((r) => c.d.slot(r.t, r.a, r.label, r.label)) : c.d.slots(c.fit(26, 14, 8)), y = c.rows(g.map((s) => s.full), { r: c.mini ? 3 : 52 }), h = Math.min(14, y.s * 0.5); g.forEach((s, i) => { const p = 1 - s.a.filter((q) => q.hot).length / s.a.length; c.rect(c.l, y(i) - h / 2, c.pw, h, GY, { op: 0.4, r: h / 2 }); if (p > 0) c.rect(c.l, y(i) - h / 2, Math.max(h, c.pw * p), h, p < 1 ? RD : BL, { r: h / 2 }); c.text(c.w - 8, y(i) + 4, `${Math.floor(p * 100)}%`, "end", "v"); c.tip(c.cx, y(i), c.say(s), [0, y(i) - y.s / 2, c.w, y(i) + y.s / 2]); }); }),
   D("cards", "num", "", ["상태 카드", "때마다 최고값을 칸으로 봅니다."], ["Status cards", "Peaks as tiles."], (c) => { const a = c.d.slots(c.w < 420 ? 9 : 16), need = c.mini ? 16 : Math.max(62, mx(a.map((s) => Math.max(s.full.length * 7.2, c.fmt(s.hi).length * 8.4))) + 14), n = Math.max(1, Math.min(a.length, Math.floor((c.w - 8) / need), Math.ceil(Math.sqrt(a.length * 1.8)))), m = Math.ceil(a.length / n), w = (c.w - 8) / n, h = (c.h - 8) / m; a.forEach((s, i) => { const x = 4 + w * (i % n), y = 4 + h * Math.floor(i / n); c.rect(x + 2, y + 2, w - 4, h - 4, hot(s), { op: s.hot ? 0.2 : 0.12, r: 6, tip: c.say(s) }); c.text(x + w / 2, y + h / 2 - 4, s.full); c.text(x + w / 2, y + h / 2 + 14, c.fmt(s.hi), "middle", s.hot ? "r" : "v"); }); }),
 ];
+MORE.splice(MORE.findIndex((d) => d.group === "num"), 0, ...COMPARE);
 export const DEF = new Map(MORE.map((d) => [d.id, d]));

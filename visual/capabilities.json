@@ -9,6 +9,14 @@
       "descriptionKey": "Role_Time_D"
     },
     {
+      "name": "group",
+      "displayName": "Group",
+      "description": "Split by branch, machine or product (optional)",
+      "kind": "Grouping",
+      "displayNameKey": "Role_Group",
+      "descriptionKey": "Role_Group_D"
+    },
+    {
       "name": "value",
       "displayName": "Value",
       "description": "The number to watch",
@@ -23,6 +31,14 @@
       "kind": "Measure",
       "displayNameKey": "Role_Baseline",
       "descriptionKey": "Role_Baseline_D"
+    },
+    {
+      "name": "size",
+      "displayName": "Size",
+      "description": "A count or amount, used for shares and bubbles (optional)",
+      "kind": "Measure",
+      "displayNameKey": "Role_Size",
+      "descriptionKey": "Role_Size_D"
     }
   ],
   "dataViewMappings": [
@@ -36,6 +52,12 @@
             "max": 1
           },
           "baseline": {
+            "max": 1
+          },
+          "group": {
+            "max": 1
+          },
+          "size": {
             "max": 1
           }
         }
@@ -52,18 +74,31 @@
           }
         },
         "values": {
-          "select": [
-            {
-              "bind": {
-                "to": "value"
+          "group": {
+            "by": "group",
+            "select": [
+              {
+                "bind": {
+                  "to": "value"
+                }
+              },
+              {
+                "bind": {
+                  "to": "baseline"
+                }
+              },
+              {
+                "bind": {
+                  "to": "size"
+                }
               }
-            },
-            {
-              "bind": {
-                "to": "baseline"
+            ],
+            "dataReductionAlgorithm": {
+              "top": {
+                "count": 30
               }
             }
-          ]
+          }
         }
       }
     }
@@ -590,6 +625,101 @@
                 "value": "similar",
                 "displayName": "Similarity table",
                 "displayNameKey": "C_similar"
+              },
+              {
+                "value": "bubble",
+                "displayName": "Bubbles",
+                "displayNameKey": "C_bubble"
+              },
+              {
+                "value": "stacked",
+                "displayName": "Stacked bars",
+                "displayNameKey": "C_stacked"
+              },
+              {
+                "value": "stacked100",
+                "displayName": "100% stacked bars",
+                "displayNameKey": "C_stacked100"
+              },
+              {
+                "value": "stackarea",
+                "displayName": "Stacked area",
+                "displayNameKey": "C_stackarea"
+              },
+              {
+                "value": "stream",
+                "displayName": "Stream",
+                "displayNameKey": "C_stream"
+              },
+              {
+                "value": "grouped",
+                "displayName": "Grouped bars",
+                "displayNameKey": "C_grouped"
+              },
+              {
+                "value": "glines",
+                "displayName": "Lines by group",
+                "displayNameKey": "C_glines"
+              },
+              {
+                "value": "pie",
+                "displayName": "Pie",
+                "displayNameKey": "C_pie"
+              },
+              {
+                "value": "donut",
+                "displayName": "Donut",
+                "displayNameKey": "C_donut"
+              },
+              {
+                "value": "treemap",
+                "displayName": "Treemap",
+                "displayNameKey": "C_treemap"
+              },
+              {
+                "value": "sunburst",
+                "displayName": "Sunburst",
+                "displayNameKey": "C_sunburst"
+              },
+              {
+                "value": "marimekko",
+                "displayName": "Marimekko",
+                "displayNameKey": "C_marimekko"
+              },
+              {
+                "value": "bump",
+                "displayName": "Rank changes",
+                "displayNameKey": "C_bump"
+              },
+              {
+                "value": "butterfly",
+                "displayName": "Butterfly",
+                "displayNameKey": "C_butterfly"
+              },
+              {
+                "value": "sankey",
+                "displayName": "Sankey",
+                "displayNameKey": "C_sankey"
+              },
+              {
+                "value": "packed",
+                "displayName": "Packed bubbles",
+                "displayNameKey": "C_packed"
+              },
+              {
+                "value": "icicle",
+                "displayName": "Icicle",
+                "displayNameKey": "C_icicle"
+              },
+              {
+                "value": "pictogram",
+                "displayName": "Pictogram",
+                "displayNameKey": "C_pictogram"
+              },
+              {
+                "value": "parliament",
+                "displayName": "Parliament",
+                "displayNameKey": "C_parliament"
               },
               {
                 "value": "bignum",

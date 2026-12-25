@@ -10,7 +10,9 @@ const color = (v) => ({ value: v });
 function host(o) {
   return {
     locale: o.locale, eventService: { renderingStarted() {}, renderingFinished: () => send({ type: "done" }), renderingFailed: (_, why) => send({ type: "failed", why }) },
-    createSelectionManager: () => ({ showContextMenu: () => Promise.resolve() }),
+    hostCapabilities: { allowInteractions: true },
+    createSelectionManager: () => ({ showContextMenu: () => Promise.resolve(), registerOnSelectCallback() {}, select: (ids) => (send({ type: "filter", n: ids.length }), Promise.resolve(ids)), clear: () => (send({ type: "filter", n: 0 }), Promise.resolve()) }),
+    createSelectionIdBuilder: () => { const id = {}, b = { withCategory: (_, i) => ((id.row = i), b), withSeries: (_, v) => ((id.series = v.source.groupName), b), createSelectionId: () => id }; return b; },
     createLocalizationManager: () => ({ getDisplayName: (k) => strings[k] ?? k }),
     colorPalette: { isHighContrast: !!o.contrast, foreground: color("#fff"), background: color("#000"), foregroundSelected: color("#ffff00") },
   };
@@ -18,7 +20,13 @@ function host(o) {
 function view(o) {
   const cols = o.columns.map((c) => ({ source: { displayName: c.name, format: c.format, roles: { [c.role]: true } }, values: c.date ? c.values.map((t) => (t === null ? null : new Date(...t))) : c.values }));
   const by = (r) => cols.filter((c) => c.source.roles[r]);
-  return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: o.more ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline")] } }];
+  const g = by("group")[0], t = by("time")[0];
+  if (g && t) { // 파워BI처럼 시각은 한 번씩만, 값은 구분마다 한 열씩 만든다
+    const key = (x) => (x === null ? "" : +x), at = new Map(), times = []; t.values.forEach((x) => { if (!at.has(key(x))) { at.set(key(x), times.length); times.push(x); } });
+    const all = [...new Set(g.values)], values = all.flatMap((name) => ["value", "baseline", "size"].flatMap((r) => by(r)).map((c) => { const out = Array(times.length).fill(null); g.values.forEach((x, i) => { if (x === name) out[at.get(key(t.values[i]))] = c.values[i]; }); return { source: { ...c.source, groupName: name }, values: out }; }));
+    return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects }, categorical: { categories: [{ source: t.source, values: times }], values: Object.assign(values, { source: g.source }) } }];
+  }
+  return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: o.more ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline"), ...by("size")] } }];
 }
 function measure() {
   if (!last?.auto || !innerWidth) return;

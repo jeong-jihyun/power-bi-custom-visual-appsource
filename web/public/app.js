@@ -1,5 +1,5 @@
 import { read, SAMPLES } from "./data.js";
-const $ = (i) => document.getElementById(i), frame = $("frame"), ROLES = [["", "쓰지 않음"], ["time", "시간"], ["value", "측정값"], ["baseline", "기준값"]];
+const $ = (i) => document.getElementById(i), frame = $("frame"), ROLES = [["", "쓰지 않음"], ["time", "시간"], ["value", "측정값"], ["baseline", "기준값"], ["group", "구분"], ["size", "크기"]];
 const info = await (await fetch("visual/info.json")).json();
 let cols = [], ready = false, size = { w: 0, h: 0 }, sample = "ok";
 $("chart").append(...info.charts.map(([id, name]) => new Option(name, id)));
@@ -41,6 +41,7 @@ addEventListener("message", (e) => {
   if (m.type === "height" && !size.h) frame.style.height = m.height + "px";
   if (m.type === "failed") $("err").textContent = "차트를 그리지 못했어요: " + m.why;
   if (m.type === "done") $("err").textContent = "";
+  if (m.type === "filter") document.body.dataset.filter = m.n;
   if (m.type === "pane") document.body.dataset.pane = m.cards.join(" / ");
 });
 $("text").value = SAMPLES[0][2](); chips(); shape(); load($("text").value);
