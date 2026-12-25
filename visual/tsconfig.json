@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2022", "module": "es2022", "moduleResolution": "node", "jsx": "react-jsx",
+    "strict": true, "esModuleInterop": true, "skipLibCheck": true, "sourceMap": true, "resolveJsonModule": true,
+    "experimentalDecorators": true, "outDir": "./.tmp/build/", "lib": ["es2022", "dom", "dom.iterable"], "types": []
+  },
+  "files": ["./src/visual.ts"]
+}

@@ -1,0 +1,19 @@
+{
+  "Role_Time": "Time",
+  "Role_Time_D": "When each value was measured",
+  "Role_Value": "Value",
+  "Role_Value_D": "The number to watch",
+  "Role_Baseline": "Baseline",
+  "Role_Baseline_D": "What to compare against (optional)",
+  "Card_Baseline": "Baseline",
+  "Mode": "Baseline source",
+  "Mode_Field": "From the data",
+  "Mode_Number": "Single number",
+  "Number": "Baseline",
+  "Card_View": "Display",
+  "Theme": "Background",
+  "Light": "Light",
+  "Dark": "Dark",
+  "Lang": "Visual language",
+  "Lang_Auto": "Same as Power BI"
+}

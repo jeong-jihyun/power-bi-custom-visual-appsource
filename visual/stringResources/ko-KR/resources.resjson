@@ -1,0 +1,19 @@
+{
+  "Role_Time": "시간",
+  "Role_Time_D": "측정한 시각",
+  "Role_Value": "측정값",
+  "Role_Value_D": "살펴볼 숫자",
+  "Role_Baseline": "기준값",
+  "Role_Baseline_D": "비교할 기준 (선택)",
+  "Card_Baseline": "기준",
+  "Mode": "기준 정하는 방법",
+  "Mode_Field": "데이터에 있는 기준값",
+  "Mode_Number": "숫자 하나로",
+  "Number": "기준값",
+  "Card_View": "표시",
+  "Theme": "바탕",
+  "Light": "밝게",
+  "Dark": "어둡게",
+  "Lang": "차트 언어",
+  "Lang_Auto": "파워BI 언어를 따름"
+}

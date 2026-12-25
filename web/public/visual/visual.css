@@ -1,0 +1,419 @@
+/* 한눈(GLANCE)의 색과 배치를 따른다. 승인된 시안: docs/PRJ-0377_승인-시안_v1.html */
+.sbd {
+  --c: #f8fafd;
+  --p: #fff;
+  --b: #e1e5eb;
+  --b2: #c8cdd5;
+  --t: #1b1b1b;
+  --m: #5c5f66;
+  --act: #005fb8;
+  --onact: #fff;
+  --as: #e2eefa;
+  --blue: #0f6cbd;
+  --org: #b85414;
+  --red: #b3261e;
+  --warn: #fff4ce;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  background: var(--p);
+  color: var(--t);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", Pretendard, "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sbd.dark {
+  --c: #262a31;
+  --p: #2f333b;
+  --b: #3c414b;
+  --b2: #505662;
+  --t: #fff;
+  --m: #c3c8d0;
+  --act: #60cdff;
+  --onact: #00131f;
+  --as: #24404f;
+  --blue: #5ba3e4;
+  --org: #e08a50;
+  --red: #ff99a4;
+  --warn: #433519;
+}
+.sbd.phone {
+  padding: 10px;
+  gap: 10px;
+}
+.sbd.tiny {
+  padding: 2px 4px;
+  overflow: hidden;
+}
+.sbd.msg {
+  align-content: center;
+}
+.sbd *,
+.sbd *::before,
+.sbd *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.sbd h3,
+.sbd h4,
+.sbd p,
+.sbd ul,
+.sbd dl,
+.sbd dd {
+  margin: 0;
+  padding: 0;
+}
+.sbd ul {
+  list-style: none;
+}
+.sbd b {
+  font-weight: 600;
+}
+.sbd button,
+.sbd textarea {
+  font: inherit;
+  color: inherit;
+}
+.sbd :focus-visible {
+  outline: 2px solid var(--t);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.sbd .card {
+  background: var(--p);
+  border: 1px solid var(--b);
+  border-radius: 8px;
+}
+.sbd .hero {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--b);
+  border-radius: 8px;
+  background: radial-gradient(520px 260px at 100% 0, color-mix(in srgb, var(--blue) 24%, transparent), transparent 72%), radial-gradient(480px 260px at 45% 130%, color-mix(in srgb, var(--blue) 14%, transparent), transparent 70%), var(--p);
+}
+.sbd .hero h3 {
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sbd .hero em {
+  font-style: normal;
+  color: var(--act);
+}
+.sbd .hero p {
+  color: var(--m);
+  margin-top: 8px;
+}
+.sbd .hero .btn {
+  margin-top: 16px;
+}
+.sbd .hero .card {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+.sbd .hero textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--b2);
+  border-radius: 5px;
+  background: var(--p);
+  font-size: 14px;
+  white-space: pre;
+}
+.sbd.phone .hero h3 {
+  font-size: 25px;
+}
+.sbd.pc .hero,
+.sbd.fold .hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: center;
+  padding: 24px 26px;
+}
+.sbd .btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--b);
+  border-radius: 5px;
+  background: var(--p);
+  cursor: pointer;
+}
+.sbd .btn.pri {
+  background: var(--act);
+  color: var(--onact);
+  border-color: transparent;
+  font-weight: 600;
+}
+.sbd .facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 6px;
+  text-align: center;
+}
+.sbd .facts div {
+  padding-inline: 4px;
+}
+.sbd .facts div + div {
+  border-left: 1px solid var(--b);
+}
+.sbd .facts dt {
+  font-size: 13px;
+  color: var(--m);
+}
+.sbd .facts dd {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sbd.phone .facts dd {
+  font-size: 19px;
+}
+.sbd .two {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+.sbd.pc .two {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.sbd h4 {
+  padding: 14px 14px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.sbd .desc {
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--m);
+}
+.sbd .desc.last {
+  padding-block: 10px 14px;
+}
+.sbd .key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 6px 14px 0;
+  font-size: 14px;
+}
+.sbd .key i {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid var(--blue);
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.sbd .key .ba {
+  border-top: 2px dashed var(--org);
+}
+.sbd .plot {
+  position: relative;
+  margin: 6px 8px 8px;
+}
+.sbd.tiny .plot {
+  margin: 0;
+}
+.sbd svg {
+  display: block;
+  touch-action: pan-y;
+}
+.sbd svg text {
+  font-size: 12px;
+  fill: var(--m);
+  font-variant-numeric: tabular-nums;
+}
+.sbd .grid {
+  stroke: var(--b);
+}
+.sbd .base {
+  stroke: var(--b2);
+}
+.sbd .cross {
+  stroke: var(--m);
+  stroke-dasharray: 3 3;
+}
+.sbd .observed {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.sbd .baseline {
+  fill: none;
+  stroke: var(--org);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.sbd .dot {
+  fill: var(--blue);
+}
+.sbd .ring {
+  stroke: var(--p);
+  stroke-width: 2;
+}
+.sbd .tip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  min-width: 110px;
+  padding: 7px 10px;
+  background: var(--p);
+  border: 1px solid var(--b2);
+  border-radius: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
+}
+.sbd .tip p {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.sbd .tip span {
+  color: var(--m);
+}
+.sbd .tip strong {
+  font-weight: 600;
+}
+.sbd .warnbox,
+.sbd .note {
+  margin: 0 14px 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--b);
+  border-radius: 5px;
+  background: var(--warn);
+  font-size: 14px;
+}
+.sbd .note {
+  margin: 0;
+  background: var(--as);
+}
+.sbd details {
+  border-top: 1px solid var(--b);
+}
+.sbd summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.sbd summary::-webkit-details-marker {
+  display: none;
+}
+.sbd summary::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border: solid var(--m);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.sbd [open] > summary::after {
+  transform: rotate(-135deg);
+}
+.sbd table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sbd td,
+.sbd th {
+  padding: 7px 14px;
+  border-top: 1px solid var(--b);
+  text-align: right;
+  font-weight: 400;
+}
+.sbd th {
+  color: var(--m);
+}
+.sbd td:first-child,
+.sbd th:first-child {
+  text-align: left;
+}
+.sbd .cols {
+  padding: 6px 0;
+}
+.sbd .cols li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 14px;
+}
+.sbd .cols li + li {
+  border-top: 1px solid var(--b);
+}
+.sbd .cols span {
+  flex: none;
+  color: var(--m);
+  font-size: 14px;
+}
+.sbd .cols div {
+  text-align: right;
+}
+.sbd .cols b,
+.sbd .cols small {
+  display: block;
+}
+.sbd .cols small {
+  font-size: 13px;
+  color: var(--m);
+}
+.sbd .cols .hot {
+  color: var(--red);
+}
+.sbd .why {
+  margin: 0 14px 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--b);
+  border-radius: 5px;
+  background: var(--as);
+  font-size: 14px;
+}
+.sbd .why li {
+  margin-top: 3px;
+}
+.sbd .blank {
+  align-self: center;
+  padding: 30px 20px;
+  text-align: center;
+}
+.sbd .blank b {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.sbd .blank p {
+  max-width: 44ch;
+  margin: 0 auto;
+  color: var(--m);
+}
+.sbd.tiny .blank {
+  padding: 8px;
+}
+.sbd.tiny .blank b {
+  font-size: 15px;
+}
+.sbd.tiny .blank p {
+  font-size: 13px;
+}
+.sbd.contrast .hero {
+  background: var(--p);
+}
+.sbd.contrast .hot {
+  color: var(--t);
+}
+

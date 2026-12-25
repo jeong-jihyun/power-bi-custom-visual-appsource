@@ -1,0 +1,57 @@
+// 차트 그리기에 함께 쓰는 작은 함수. textW, ticks는 한눈(ai-chart-embed-widget)의 lib/draw.ts에서 가져왔다.
+import type { Point } from "./receive";
+
+export const textW = (s: string, size = 13) =>
+  [...s].reduce((n, c) => n + (c.charCodeAt(0) > 0x2000 ? size * 0.96 : c === "%" ? size * 0.95 : /[0-9A-Zmw]/.test(c) ? size * 0.64 : size * 0.52), 0);
+
+export function ticks(min: number, max: number, count = 4): number[] {
+  if (min === max) max = min + 1;
+  const raw = (max - min) / count, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  const lo = Math.floor(min / step + 1e-9), hi = Math.ceil(max / step - 1e-9);
+  return Array.from({ length: hi - lo + 1 }, (_, i) => Number(((lo + i) * step).toPrecision(12)));
+}
+
+const M = 60000, H = 60 * M, D = 24 * H;
+const STEPS = [M, 2 * M, 5 * M, 10 * M, 15 * M, 30 * M, H, 2 * H, 3 * H, 6 * H, 12 * H, D, 2 * D, 7 * D, 14 * D, 30 * D, 91 * D, 182 * D, 365 * D];
+const two = (n: number) => String(n).padStart(2, "0");
+const day0 = (t: number) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+
+/** 정각이나 자정처럼 딱 떨어지는 시각에만 눈금을 둔다 */
+export function timeTicks(from: number, to: number, max: number): number[] {
+  if (to <= from) return [from];
+  const step = STEPS.find((s) => (to - from) / s <= max) ?? Math.ceil((to - from) / max / (365 * D)) * 365 * D;
+  const out: number[] = [];
+  for (let t = day0(from); t <= to; t = step >= D ? day0(t + step + 2 * H) : t + step) if (t >= from) out.push(t);
+  return out.length ? out : [from];
+}
+/** 하루 안이면 시각만, 여러 날이면 날짜도, 해가 바뀌면 연도도 적는다 */
+export function timeLabel(from: number, to: number) {
+  const a = new Date(from), b = new Date(to);
+  const oneDay = a.toDateString() === b.toDateString(), oneYear = a.getFullYear() === b.getFullYear();
+  const hm = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const ymd = (d: Date) => `${oneYear ? "" : d.getFullYear() + "-"}${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  return {
+    full: (t: number) => { const d = new Date(t); return oneDay ? hm(d) + (d.getSeconds() ? ":" + two(d.getSeconds()) : "") : `${ymd(d)} ${hm(d)}`; },
+    tick: (t: number, step: number) => { const d = new Date(t); return oneDay ? hm(d) : step >= D ? ymd(d) : d.getHours() || d.getMinutes() ? hm(d) : ymd(d); },
+  };
+}
+/** 가로 한 칸(px)에 점이 여럿이면 그 칸의 처음·최저·최고·마지막만 남긴다. 튀는 값은 사라지지 않는다. */
+export function thin(points: Point[], width: number): Point[] {
+  if (points.length <= width * 4) return points;
+  const from = points[0].t, span = points[points.length - 1].t - from || 1, out: Point[] = [];
+  let i = 0;
+  while (i < points.length) {
+    const col = Math.floor(((points[i].t - from) / span) * width);
+    let j = i, lo = -1, hi = -1, gap = -1;
+    while (j < points.length && Math.floor(((points[j].t - from) / span) * width) === col) {
+      const v = points[j].v;
+      if (v === null) gap = j;
+      else { if (lo < 0 || v < points[lo].v!) lo = j; if (hi < 0 || v > points[hi].v!) hi = j; }
+      j++;
+    }
+    [...new Set([i, lo, hi, gap, j - 1])].filter((k) => k >= 0).sort((a, b) => a - b).forEach((k) => out.push(points[k]));
+    i = j;
+  }
+  return out;
+}

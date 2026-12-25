@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>SIGNALBOARD 실행 창</title><link rel="stylesheet" href="visual/visual.css"><style>html,body,#v{margin:0;height:100%;overflow:hidden}</style></head>
+<body><div id="v"></div>
+<script>window.powerbi = {};</script><script src="visual/visual.js"></script>
+<script>
+// 파워BI가 차트에 건네주는 것을 흉내 낸다. 차트 코드는 설치 파일에 든 그대로다.
+let visual, last, strings = {};
+const send = (m) => parent.postMessage(m, "*"), box = document.getElementById("v");
+const color = (v) => ({ value: v });
+function host(o) {
+  return {
+    locale: o.locale, eventService: { renderingStarted() {}, renderingFinished: () => send({ type: "done" }), renderingFailed: (_, why) => send({ type: "failed", why }) },
+    createSelectionManager: () => ({ showContextMenu: () => Promise.resolve() }),
+    createLocalizationManager: () => ({ getDisplayName: (k) => strings[k] ?? k }),
+    colorPalette: { isHighContrast: !!o.contrast, foreground: color("#fff"), background: color("#000"), foregroundSelected: color("#ffff00") },
+  };
+}
+function view(o) {
+  const cols = o.columns.map((c) => ({ source: { displayName: c.name, format: c.format, roles: { [c.role]: true } }, values: c.date ? c.values.map((t) => (t === null ? null : new Date(...t))) : c.values }));
+  const by = (r) => cols.filter((c) => c.source.roles[r]);
+  return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: o.more ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline")] } }];
+}
+function measure() {
+  if (!last?.auto) return;
+  const el = box.firstElementChild; if (!el) return;
+  const end = el.lastElementChild.getBoundingClientRect().bottom + el.scrollTop + parseFloat(getComputedStyle(el).paddingBottom);
+  send({ type: "height", height: Math.ceil(end) });
+}
+function draw() {
+  if (!last) return;
+  const make = JSON.stringify([last.locale, last.contrast]);
+  if (!visual || visual.made !== make) {
+    visual?.it.destroy(); strings = last.strings;
+    visual = { made: make, it: Object.values(powerbi.visuals.plugins)[0].create({ element: box, host: host(last) }) };
+  }
+  visual.it.update({ type: 2, dataViews: view(last), viewport: { width: innerWidth, height: last.auto ? 900 : innerHeight } });
+  const pane = visual.it.getFormattingModel();
+  send({ type: "pane", cards: pane.cards.map((c) => c.displayName + ": " + c.groups.flatMap((g) => g.slices.map((s) => s.displayName)).join(", ")) });
+  measure();
+}
+addEventListener("message", (e) => { if (e.source === parent && e.data?.type === "update") { last = e.data; draw(); } });
+addEventListener("resize", draw); addEventListener("toggle", measure, true); addEventListener("click", () => setTimeout(measure, 60));
+send({ type: "ready" });
+</script></body></html>
