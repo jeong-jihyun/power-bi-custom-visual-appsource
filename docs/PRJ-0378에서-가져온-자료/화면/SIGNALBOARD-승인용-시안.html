@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGNALBOARD 화면 시안</title>
+<meta name="claude:search" content="Grafana 대시보드에 끼우는 이상 구간 정리 패널 SIGNALBOARD의 눌러 보는 화면 시안. 폰, 펼친 폴더블, PC 크기를 바꿔 보고 차트 12종과 색 테마 7종을 고르고 기준값과 상황을 조절하면 차트, 요약 문장, 구간 목록이 다시 계산된다. 어두운 모니터링 대시보드 모양의 인터랙티브 프로토타입.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f0fa,#191b2b);--ink:light-dark(#20243a,#f1f0fa);--soft:light-dark(#575b74,#b9bace);--card:light-dark(#fff,#262a42);--line:light-dark(#d5d2e8,#41466a);--pick:light-dark(#292e4a,#a79bff);--onpick:light-dark(#fff,#20243a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #a79bff;outline-offset:2px}
+.wrap{max-width:1500px;margin:auto;padding-inline:16px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:24px;line-height:1.3;margin:0 0 14px}
+p{margin:0}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{padding-block:28px 18px}.top p{max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-bottom:16px}
+.ctl label,.ctl .f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;min-height:44px;padding:0 14px;border-radius:7px;color:var(--ink);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--pick);color:var(--onpick);font-weight:600}
+.ctl select,.zoom{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px}
+</style>
+<header class="wrap top"><h1>SIGNALBOARD 화면 시안</h1><p class="soft">Grafana 상황판에 우리 패널을 끼운 모습입니다. 화면 속 숫자는 모두 예시 데이터이고, 실제 Grafana에는 아직 연결되지 않았습니다.</p></header>
+<div class="wrap ctl">
+<div class="f"><span>화면 크기</span><div class="seg" id="sizes"><button data-v="phone">폰</button><button data-v="fold">펼친 폴더블</button><button data-v="pc">PC</button></div></div>
+<label>상황<select id="state"><option value="ok">벗어난 구간 있음</option><option value="calm">벗어난 구간 없음</option><option value="nobase">기준값 없음</option><option value="few">데이터 부족</option><option value="empty">데이터 없음</option></select></label>
+<div class="f"><span>Grafana 테마</span><div class="seg" id="themes"><button data-v="dark">어둡게</button><button data-v="light">밝게</button></div></div>
+<button class="zoom" id="zoom" hidden>크게 보기</button>
+</div>
+<style>
+#stage{overflow-x:auto;overflow-y:hidden;max-width:1500px;margin:auto}#fit{margin:auto;overflow:hidden}
+.app{--c:#111217;--p:#181b1f;--b:#2f3137;--t:#d5d5e0;--s:#fff;--m:#a0a1ad;--blue:#6e9fff;--org:#ff9830;--red:#ff7383;--band:color-mix(in srgb,var(--red) 17%,transparent);--act:#3d71d9;--in:#111217;transform-origin:0 0;background:var(--c);color:var(--t);font-size:14px;line-height:1.5;border:1px solid var(--b)}
+.app.light{--c:#f4f5f5;--p:#fff;--b:#d8d9dd;--t:#24292e;--s:#111217;--m:#5d626b;--blue:#1f60c4;--org:#a85800;--red:#c4162a;--in:#fff}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:56px;background:var(--p);border-bottom:1px solid var(--b)}
+.bar b{color:var(--s);font-size:15px;margin-right:auto}.bar span{border:1px solid var(--b);border-radius:4px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.main{display:flex}.nav{display:none;width:200px;flex:none;background:var(--p);border-right:1px solid var(--b);padding:14px 10px}.nav div{padding:9px 12px;border-radius:4px}.nav .on{background:var(--b);color:var(--s)}
+.pc .nav{display:block}.dash{flex:1;padding:10px;display:grid;gap:10px;align-content:start}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.phone .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box{background:var(--p);border:1px solid var(--b);border-radius:4px}
+.stats .box{padding:10px 12px}.stats strong{display:block;font-size:24px;line-height:1.25;color:var(--s);font-weight:600}.stats svg{display:block;width:100%;height:26px;margin-top:4px}
+.sb>header{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--b)}.sb>header b{margin-right:auto;color:var(--s)}
+.app button{background:none;border:1px solid var(--b);border-radius:4px;min-height:44px;padding:0 14px}
+.sum{padding:14px;font-size:18px;line-height:1.45;color:var(--s);font-weight:500}.sum small{display:block;font-size:13px;color:var(--m);font-weight:400;margin-top:3px}.sum em{font-style:normal;color:var(--red);font-weight:700}
+.pc .two{display:grid;grid-template-columns:minmax(0,1fr) 370px}
+.app select{background:var(--in);border:1px solid var(--b);border-radius:4px;min-height:44px;padding:0 8px;color:var(--t);font-size:16px}
+.pick{display:flex;gap:18px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:thin}.pick>div{flex:none}.pick span{font-size:13px;color:var(--m)}.pick p{display:flex;gap:6px;margin-top:4px}
+.fold .pick{flex-wrap:wrap;gap:8px 18px}.pc .pick{gap:26px}
+.app .pick button{display:grid;justify-items:center;gap:3px;padding:7px 8px 5px;min-width:64px;font-size:13px;white-space:nowrap;color:var(--t)}.pick svg{width:36px;height:20px;fill:none;stroke:var(--m);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.app .pick button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--s)}.pick [aria-pressed=true] svg{stroke:var(--blue)}
+.desc{padding:0 8px 6px;color:var(--t)}.plot .nn{fill:var(--p);font-weight:700}.plot .v{fill:var(--s);font-weight:600}.plot .big{fill:var(--s);font-weight:700;font-size:20px}
+.opt{background:var(--p);border-left:1px solid var(--b);padding:14px;display:grid;gap:12px;align-content:start}.opt[hidden]{display:none}.pc .opt{width:330px;flex:none}.phone .main,.fold .main{flex-direction:column}.phone .opt,.fold .opt{border:1px solid var(--b);margin:0 10px 10px;border-radius:4px}
+.opt h3{font-size:15px;margin:6px 0 0;padding-bottom:6px;border-bottom:1px solid var(--b);color:var(--s)}.opt label,.opt>div{display:grid;gap:5px;font-size:13px;color:var(--m)}.opt b{color:var(--s);font-size:14px;font-weight:600}.opt select{width:100%}.opt input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--act)}.app .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--t)}.ck input{width:20px;height:20px;accent-color:var(--act)}
+.edit .stats,.edit .nav{display:none}
+.plot{position:relative;padding:0 8px 8px}.plot svg{display:block;width:100%;touch-action:pan-y}.plot text{font:13px Inter,"Noto Sans KR",sans-serif;fill:var(--m)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 8px 4px;font-size:13px;color:var(--m)}.key i{display:inline-block;width:18px;border-top:2px solid var(--blue);vertical-align:middle;margin-right:6px}.key .ba{border-top:2px dashed var(--org)}.key .bx,.key .ov,.key .do{width:11px;height:11px;border:0;border-radius:2px;background:var(--blue)}.key .ov{background:var(--red)}.key .do{border-radius:50%}.key .in{opacity:.4}
+.tip{position:absolute;pointer-events:none;background:var(--c);border:1px solid var(--b);border-radius:4px;padding:6px 9px;font-size:13px;white-space:nowrap;color:var(--s)}
+.side{padding:0 14px 14px}.fold .side.has{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.app .row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;min-height:60px;color:var(--t)}
+.app .row[aria-pressed=true]{border-color:var(--red);background:var(--band)}.row b{display:block;color:var(--s)}.row small{font-size:13px;color:var(--m)}.row .n{width:26px;height:26px;border-radius:50%;background:var(--red);color:var(--p);display:grid;place-items:center;font-weight:700}.row .x{font-size:18px;font-weight:700;color:var(--red)}
+.det{border:1px solid var(--b);border-radius:4px;padding:12px}.det dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0 0 10px}.det dt{color:var(--m)}.det dd{margin:0;text-align:right;color:var(--s);font-weight:600;font-variant-numeric:tabular-nums}
+.det p{font-size:13px;color:var(--m);margin-top:8px}.app .go{background:var(--act);border-color:var(--act);color:#fff;width:100%;font-weight:600}
+.msg{padding:34px 20px 42px;text-align:center}.msg b{display:block;font-size:19px;color:var(--s);margin-bottom:6px}.msg p{color:var(--m);max-width:44ch;margin:0 auto 14px}
+</style>
+<div id="stage"><div id="fit"><div class="app" id="app">
+<div class="bar" id="bar"></div>
+<div class="main"><nav class="nav" aria-label="Grafana 메뉴 예시"><div>홈</div><div class="on">대시보드</div><div>탐색</div><div>알림</div><div>연결</div></nav>
+<div class="dash"><div class="stats" id="stats"></div><section class="box sb" id="sb" aria-label="SIGNALBOARD 패널"></section></div><aside class="opt" id="opt" aria-label="패널 옵션" hidden></aside></div>
+</div></div></div>
+<style>
+.brief{padding-block:44px}.brief ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 32px}.brief li b{display:block;font-size:18px;margin-bottom:4px}
+.try{background:light-dark(#292e4a,#292e4a);color:#f1f0fa;padding-block:40px}.try ul{margin:0;padding-left:20px;max-width:72ch;display:grid;gap:10px}
+.lay{padding-block:44px 60px}.lay table{border-collapse:collapse;width:100%;max-width:900px}.lay th,.lay td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.lay th{font-weight:600}
+@media(max-width:600px){.seg button{padding:0 12px}.lay table{font-size:14px}}
+</style>
+<section class="wrap brief"><h2>화면은 다섯 덩어리입니다</h2><ol>
+<li><b>요약 문장</b>몇 번, 언제, 얼마나 벗어났는지를 맨 위에서 글로 먼저 읽습니다.</li>
+<li><b>차트 고르기</b>시간 흐름, 벗어난 정도, 반복과 분포로 나눈 12가지 차트를 눌러서 바꿉니다.</li>
+<li><b>차트</b>벗어난 구간은 어느 차트에서나 같은 색입니다. 시간 흐름 차트에는 번호도 붙습니다.</li>
+<li><b>구간 목록</b>벗어난 구간을 시간순으로 보여 줍니다. 누르면 그래프의 같은 번호가 강조됩니다.</li>
+<li><b>상세와 복사</b>최고값, 기준값, 차이를 보여 주고 장애 보고에 붙일 문장을 복사합니다.</li></ol></section>
+<section class="try"><div class="wrap"><h2>이렇게 눌러 보세요</h2><ul>
+<li>차트를 ‘요일·시간대’로 바꾸면 최근 5일 중 자주 벗어난 시간대가 테두리로 표시됩니다.</li>
+<li>패널 오른쪽 위에서 색 테마 7가지를 바꿔 보세요. 어두운 화면과 밝은 화면에 모두 맞춰져 있습니다.</li>
+<li>구간 목록에서 1번과 2번을 번갈아 누르면 그래프와 상세가 함께 바뀝니다.</li>
+<li>패널의 ‘편집’을 누르고 기준을 ‘숫자 하나로’로 바꾸면 구간이 2개에서 4개로 늘어납니다. 원래 주문이 몰리는 개장과 마감까지 이상으로 잡히기 때문입니다.</li>
+<li>위쪽 ‘상황’을 ‘기준값 없음’으로 바꾸면 기준선을 지어내지 않고 안내만 나옵니다.</li></ul></div></section>
+<section class="wrap lay"><h2>화면 크기별 배치</h2><table><thead><tr><th>크기</th><th>차트와 목록</th><th>위쪽 작은 칸</th></tr></thead><tbody>
+<tr><td>PC</td><td>차트 왼쪽, 목록과 상세 오른쪽</td><td>4칸 한 줄</td></tr><tr><td>펼친 폴더블</td><td>차트 아래에 목록과 상세가 나란히</td><td>4칸 한 줄</td></tr><tr><td>폰</td><td>요약, 차트, 목록, 상세 순서로 세로</td><td>2칸씩 두 줄</td></tr></tbody></table></section>
+<script>
+{
+const $=i=>document.getElementById(i),A=$('app');
+let S={size:innerWidth<700?'phone':innerWidth<1100?'fold':'pc',state:'ok',theme:'dark',mode:'band',limit:310,min:2,lang:'ko',sel:null,edit:false,zoom:false,chart:'line',color:'base',list:true};
+const N=79,tm=i=>{const m=540+i*5;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+/* 예시 데이터: 월~목 4일과 오늘(금) */
+const HUMP=[{2:470,3:520,4:480,61:390,62:455,63:480,64:430,65:360},{30:350,31:400,32:370},{60:360,61:420,62:530,63:500,64:410,65:350},{44:340,45:390,46:360},{16:345,17:410,18:455,19:372,60:420,61:560,62:655,63:720,64:690,65:610,66:520,67:430,68:350}];
+const day=(d,calm)=>Array.from({length:N},(_,i)=>{const k=i+(4-d)*37,w=Math.sin(k*1.7)*14+Math.sin(k*.61)*11+Math.sin(k*3.1)*6;if(!calm&&HUMP[d][i])return HUMP[d][i];return Math.round(i<6?368+w*.8:i<8?275+w:i>=73?345+w*.7:252+w)});
+/* 색 테마: [어두울 때, 밝을 때] = 측정값, 기준값, 이상, 패널 바탕, 뒤 바탕 */
+const TH={base:['기본','Default'],lav:['라벤더','Lavender',['#a79bff','#ffb58a','#ff7383','#20243a','#171a2b'],['#6556c4','#a85800','#c4162a','#fff','#f1f0fa']],sea:['바다','Ocean',['#5cc8ff','#ffd166','#ff7ab0','#14202e','#0d1620'],['#0073a8','#8a6100','#b8155f','#fff','#eaf3f9']],sand:['모래','Sand',['#f0cfa0','#b9b6c9','#ff6f61','#26211d','#1b1715'],['#8a5a1c','#5f5b6e','#b3231a','#fffdf9','#f5efe6']],cvd:['색약 배려','Color-blind safe',['#56b4e9','#d8d8e0','#f5a623','#181b1f','#111217'],['#0072b2','#55555f','#b84a00','#fff','#f4f5f5']],high:['고대비','High contrast',['#ffffff','#ffd400','#ff6b6b','#000','#000'],['#000','#7a4a00','#b00000','#fff','#fff']],mono:['흑백 인쇄','Print mono',['#c9c9d2','#8f8f9b','#ffffff','#181b1f','#111217'],['#5a5a62','#77777f','#000','#fff','#f4f5f5']]};
+const CH=[['line',0,'선','Line','M2 15l7-3 6 2 6-11 6 8 7 2'],['area',0,'영역','Area','M2 15l7-3 6 2 6-11 6 8 7 2v5H2z'],['step',0,'계단','Step','M2 15h7v-4h7V4h7v8h11'],['bar',0,'막대','Bars','M5 18v-6M12 18v-8M19 18V3M26 18v-7M33 18v-5'],['dot',0,'점','Points','M4 14h.1M10 11h.1M16 13h.1M21 4h.1M27 10h.1M33 12h.1'],['range',0,'시간별 범위','Hourly range','M6 16v-6M14 15V8M22 14V3M30 16v-6'],
+['diff',1,'기준과 차이','Difference','M2 11h32M6 11v4M13 11v3M20 11V3M27 11v5'],['cum',1,'누적 시간','Cumulative','M2 17h8l4-5h8l5-8h7'],['gauge',1,'최고 배수','Peak ratio','M5 17a13 13 0 0 1 26 0M18 17l6-8'],
+['heat',2,'요일·시간대','Weekday heatmap','M4 4h7v5H4zM14 4h7v5h-7zM24 4h7v5h-7zM4 12h7v5H4zM14 12h7v5h-7zM24 12h7v5h-7z'],['strip',2,'날짜별 띠','Daily strips','M2 5h20M27 5h7M2 11h9M16 11h18M2 17h32'],['hist',2,'값 분포','Distribution','M5 18v-4M11 18V8M17 18V3M23 18v-7M29 18v-3']];
+const GR={ko:['시간 흐름','벗어난 정도','반복과 분포'],en:['Over time','How far','Patterns']},TIME=['line','area','step','bar','dot','diff','cum'];
+const DESC={ko:{line:'시간에 따라 어떻게 변했는지 봅니다.',area:'값의 크기를 면으로 봅니다.',step:'값이 바뀐 순간을 또렷하게 봅니다.',bar:'측정 한 번을 막대 하나로 봅니다.',dot:'측정값이 얼마나 흩어졌는지 봅니다.',range:'한 시간마다 최저값부터 최고값까지, 점은 평균입니다.',diff:'0이 기준입니다. 위로 올라간 막대가 기준을 넘은 값입니다.',cum:'기준을 벗어난 시간을 차례로 더한 값(분)입니다.',gauge:'오늘 가장 높았던 때가 기준의 몇 배인지 봅니다.',strip:'날짜마다 언제 벗어났는지 나란히 비교합니다.',hist:'어떤 값이 몇 번 나왔는지 셉니다.'},
+en:{line:'How the value changed over time.',area:'The same trend, shown as volume.',step:'Shows exactly when the value changed.',bar:'One bar per sample.',dot:'How scattered the samples are.',range:'Lowest to highest per hour. The dot is the average.',diff:'Zero is the baseline. Bars above it exceeded it.',cum:'Running total of minutes above baseline.',gauge:'Today\'s highest point relative to baseline.',strip:'Compare when each day went above baseline.',hist:'How often each value occurred.'}};
+const DAYS={ko:['월','화','수','목','오늘'],en:['Mon','Tue','Wed','Thu','Today']};
+const T={ko:{obs:'측정값',base:'기준값',over:'벗어난 값',edit:'편집',back:'대시보드로 돌아가기',editing:'패널 편집',dash:'주문 시스템 관제',when:'시간',dur:'이어진 시간',peak:'최고값',diff:'차이',ratio:'기준 대비',min:'분',times:'배',cntu:'회',copy:'보고용 문장 복사',done:'복사했습니다',note:'이상 후보입니다. 장애 확정이나 원인 진단이 아닙니다.',color:'색 테마',
+s:(n,c)=>`기준을 벗어난 구간이 <em>${n}개</em> 있습니다. 가장 컸던 때는 ${c.a}~${c.b}, 기준의 <em>${c.x}배</em>였습니다.`,calm:'기준을 벗어난 구간이 없습니다.',chk:'주문 처리 시간, 09:00~15:30, 측정 79회',
+rep:c=>`${c.a}~${c.b}(${c.d}분) 주문 처리 시간이 기준 ${c.base}ms를 넘었고, 최고 ${c.peak}ms로 기준의 ${c.x}배였습니다.`,
+heat:(a,b,n)=>n>1?`최근 5일 중 ${n}일, ${a}~${b}에 기준을 넘었습니다. 숫자는 기준의 몇 배인지입니다.`:'같은 시간대에 반복해서 벗어난 날이 없습니다. 숫자는 기준의 몇 배인지입니다.',
+nobase:['기준값이 없습니다','비교할 기준을 숫자로 입력하거나, 데이터에 기준값 항목을 넣어 주세요. 임의로 만들지 않습니다.','기준 입력하기'],few:['비교하기에 데이터가 부족합니다','측정값이 3개뿐입니다. 위쪽에서 조회 시간을 늘려 주세요.'],empty:['받은 데이터가 없습니다','조회 시간이나 조회문을 확인해 주세요.'],
+o1:'데이터',o2:'기준',o3:'표시',fld:'읽는 항목',m:'기준 정하는 방법',band:'시간대별 기준 (데이터에 포함)',fix:'숫자 하나로',lim:'기준값',minl:'몇 번 연속 넘으면 표시할까요',l:'패널 언어',bandn:'개장 420ms, 장중 310ms, 마감 380ms',cnt:'번',list:'구간 목록과 상세 보이기'},
+en:{obs:'Observed',base:'Baseline',over:'Above baseline',edit:'Edit',back:'Back to dashboard',editing:'Edit panel',dash:'Order system monitoring',when:'Time',dur:'Duration',peak:'Peak',diff:'Difference',ratio:'Vs. baseline',min:' min',times:'×',cntu:'',copy:'Copy report text',done:'Copied',note:'Anomaly candidate, not a confirmed incident or a root cause.',color:'Color theme',
+s:(n,c)=>`<em>${n}</em> interval${n>1?'s':''} above baseline. The largest was ${c.a}–${c.b}, at <em>${c.x}×</em> baseline.`,calm:'No intervals above baseline.',chk:'Order latency, 09:00–15:30, 79 samples',
+rep:c=>`Order latency exceeded the ${c.base} ms baseline from ${c.a} to ${c.b} (${c.d} min), peaking at ${c.peak} ms (${c.x}× baseline).`,
+heat:(a,b,n)=>n>1?`Above baseline at ${a}–${b} on ${n} of the last 5 days. Numbers are multiples of baseline.`:'No time slot repeats across days. Numbers are multiples of baseline.',
+nobase:['No baseline','Enter a threshold or include a baseline field in your data. We never make one up.','Set a threshold'],few:['Not enough data','Only 3 samples. Try a longer time range.'],empty:['No data','Check the time range or the query.'],
+o1:'Data',o2:'Baseline',o3:'Display',fld:'Fields',m:'Baseline source',band:'By time of day (from data)',fix:'Single number',lim:'Baseline',minl:'Consecutive samples required',l:'Panel language',bandn:'Open 420 ms, midday 310 ms, close 380 ms',cnt:'',list:'Show interval list and details'}};
+const baseOf=i=>S.mode==='fix'?+S.limit:i<6?420:i>=72?380:310;
+function find(v){const out=[];let s=-1;for(let i=0;i<=N;i++){const o=i<N&&v[i]>baseOf(i);if(o&&s<0)s=i;if(!o&&s>=0){if(i-s>=+S.min){let p=s;for(let k=s;k<i;k++)if(v[k]/baseOf(k)>v[p]/baseOf(p))p=k;out.push({s,e:i-1,p,a:tm(s),b:tm(i-1),d:(i-1-s)*5,peak:v[p],base:baseOf(p),r:v[p]/baseOf(p),x:(v[p]/baseOf(p)).toFixed(1)})}s=-1}}return out}
+const mark=c=>{const o=Array(N).fill(false);c.forEach(q=>{for(let i=q.s;i<=q.e;i++)o[i]=true});return o};
+$('stats').innerHTML=[['주문 건수','128,402'],['실패 주문','17'],['서버 CPU','46%'],['접속자','3,215']].map(([a,b],k)=>`<div class="box">${a}<strong>${b}</strong><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--blue)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${Array.from({length:26},(_,i)=>i*4+','+(13+Math.sin(i*(.5+k*.23)+k)*6+Math.sin(i*1.9+k)*3).toFixed(1)).join(' ')}"/></svg></div>`).join('');
+let V=[],C=[],O=[],D=[];
+const isMsg=()=>Array.isArray(T[S.lang][S.state]);
+function paint(){A.className='app '+S.size+' '+S.theme+(S.edit?' edit':'');const c=TH[S.color][S.theme==='dark'?2:3];['--blue','--org','--red','--p','--c'].forEach((k,i)=>c?A.style.setProperty(k,c[i]):A.style.removeProperty(k))}
+function render(){
+ const t=T[S.lang],e=S.lang==='en'?1:0;paint();
+ document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.size));
+ document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.theme));$('state').value=S.state;
+ D=HUMP.map((_,d)=>day(d,d===4&&S.state==='calm'));V=D[4];C=find(V);O=mark(C);
+ const big=C.reduce((m,c,i)=>!C[m]||c.r>C[m].r?i:m,0);if(S.sel==null||!C[S.sel])S.sel=C.length?big:null;const c=C[S.sel];
+ $('bar').innerHTML=S.edit?`<b>${t.editing}</b><button id="back">${t.back}</button>`:`<b>${t.dash}</b><span>09:00~15:30</span>`;
+ let h=`<header><b>SIGNALBOARD</b><select id="color" aria-label="${t.color}">${Object.entries(TH).map(([k,v])=>`<option value="${k}">${v[e]}</option>`).join('')}</select>${S.edit?'':`<button id="edit">${t.edit}</button>`}</header>`;
+ if(isMsg()){const m=t[S.state];h+=`<div class="msg"><b>${m[0]}</b><p>${m[1]}</p>${m[2]?`<button id="fixbase">${m[2]}</button>`:''}</div>`}
+ else{const side=S.list&&c;h+=`<div class="sum" aria-live="polite">${C.length?t.s(C.length,C[big]):t.calm}<small>${t.chk}</small></div>
+ <div class="pick" id="pick">${GR[S.lang].map((g,k)=>`<div><span>${g}</span><p>${CH.filter(x=>x[1]===k).map(x=>`<button data-c="${x[0]}"><svg viewBox="0 0 36 20" aria-hidden="true"><path d="${x[4]}"/></svg>${x[2+e]}</button>`).join('')}</p></div>`).join('')}</div>
+ <div class="body ${side?'two':''}"><div class="plot"><p class="desc" id="desc"></p><div class="key" id="key"></div><svg id="svg" role="img"></svg><div class="tip" id="tip" hidden></div></div>
+ ${side?`<div class="side has"><div>${C.map((q,i)=>`<button class="row" data-i="${i}" aria-pressed="${i===S.sel}"><span class="n">${i+1}</span><span><b>${q.a}~${q.b}</b><small>${t.peak} ${q.peak}ms</small></span><span class="x">${q.x}${t.times}</span></button>`).join('')}</div>
+ <div class="det"><dl>${[[t.when,c.a+'~'+c.b],[t.dur,c.d+t.min],[t.peak,c.peak+'ms ('+tm(c.p)+')'],[t.base,c.base+'ms'],[t.diff,'+'+(c.peak-c.base)+'ms'],[t.ratio,c.x+t.times]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><button class="go" id="copy">${t.copy}</button><p id="cp">${t.note}</p></div></div>`:''}</div>`}
+ const pl=$('pick')?.scrollLeft||0;$('sb').innerHTML=h;if($('pick'))$('pick').scrollLeft=pl;
+ $('opt').hidden=!S.edit;
+ $('opt').innerHTML=S.edit?`<h3>${t.o1}</h3><div>${t.fld}<b>time, latency_ms, baseline_ms</b></div><h3>${t.o2}</h3><label>${t.m}<select id="mode"><option value="band">${t.band}</option><option value="fix">${t.fix}</option></select></label>
+ ${S.mode==='fix'?`<label><span>${t.lim} <b id="limv">${S.limit}ms</b></span><input type="range" id="limit" min="200" max="700" step="10" value="${S.limit}"></label>`:`<div>${t.lim}<b>${t.bandn}</b></div>`}
+ <label>${t.minl}<select id="min">${[1,2,3,5].map(n=>`<option value="${n}">${n}${t.cnt}</option>`).join('')}</select></label>
+ <h3>${t.o3}</h3><label class="ck"><input type="checkbox" id="list" ${S.list?'checked':''}>${t.list}</label><label>${t.l}<select id="lang"><option value="ko">한국어</option><option value="en">English</option></select></label>`:'';
+ const re=k=>{render();$(k)?.focus({preventScroll:true})};
+ $('color').value=S.color;$('color').onchange=q=>{S.color=q.target.value;paint();draw()};
+ if(S.edit){for(const k of['mode','min','lang']){$(k).value=S[k];$(k).onchange=q=>{S[k]=q.target.value;if(k!=='lang')S.sel=null;if(k!=='lang'&&S.state==='nobase')S.state='ok';re(k)}}
+  $('list').onchange=q=>{S.list=q.target.checked;re('list')};
+  if($('limit')){$('limit').oninput=q=>$('limv').textContent=q.target.value+'ms';$('limit').onchange=q=>{S.limit=+q.target.value;S.sel=null;re('limit')}}
+  $('back').onclick=()=>{S.edit=false;re('edit')}}
+ else $('edit').onclick=()=>{S.edit=true;re('back')};
+ if($('fixbase'))$('fixbase').onclick=()=>{Object.assign(S,{state:'ok',mode:'fix',edit:true,sel:null});render();$('limit').focus()};
+ $('sb').querySelectorAll('.row').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.i;render();$('sb').querySelector(`[data-i="${S.sel}"]`).focus({preventScroll:true})});
+ $('sb').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.chart=b.dataset.c;draw();fit();const p=$('pick');if(p.scrollWidth>p.clientWidth)p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.offsetWidth/2})});
+ if($('copy'))$('copy').onclick=async()=>{const x=t.rep(C[S.sel]);let ok=true;try{await navigator.clipboard.writeText(x)}catch{ok=false}if($('copy')){if(ok)$('copy').textContent=t.done;$('cp').textContent=x;fit()}};
+ fit();draw();fit();
+}
+function fit(){const av=$('stage').clientWidth,w=S.size==='phone'?Math.min(390,av):S.size==='fold'?884:1440;let k=Math.min(1,av/w);const small=k<.7;$('zoom').hidden=!small;$('zoom').textContent=S.zoom?'전체 보기':'크게 보기';if(small&&S.zoom)k=.8;A.style.width=w+'px';A.style.transform=`scale(${k})`;$('fit').style.width=w*k+'px';$('fit').style.height=A.offsetHeight*k+'px'}
+function heatRows(){return Array.from({length:13},(_,j)=>D.map(v=>{let m=0;for(let i=j*6;i<(j===12?N:j*6+6);i++)m=Math.max(m,v[i]/baseOf(i));return m}))}
+function draw(){const g=$('svg');if(!g)return;const t=T[S.lang],k=S.chart,ph=S.size==='phone',W=g.clientWidth,H=k==='heat'?(ph?400:430):k==='strip'?(ph?250:330):ph?240:S.size==='fold'?300:400;
+ $('sb').querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k));$('tip').hidden=true;
+ const L=38,R=8,Tp=30,B=26,cw=(W-L-R)/N,bars=['bar','diff'].includes(k),X=i=>bars?L+cw*(i+.5):L+(W-L-R)*i/(N-1),mid='text-anchor="middle"';
+ let lo=0,hi=800,st=200;const dv=V.map((v,i)=>v-baseOf(i)),tot=C.reduce((a,c)=>a+c.d,0),minus=n=>String(n).replace('-','−');
+ if(k==='diff'){lo=Math.floor(Math.min(...dv)/200)*200;hi=Math.max(200,Math.ceil(Math.max(...dv)/200)*200)}
+ if(k==='cum'){hi=Math.max(20,Math.ceil(tot/20)*20);st=hi/4}
+ const Y=v=>Tp+(H-Tp-B)*(1-(v-lo)/(hi-lo)),line=f=>V.map((v,i)=>X(i).toFixed(1)+','+Y(f?f(v,i):v).toFixed(1)).join(' ');
+ const grid=()=>{let o='';for(let y=lo;y<=hi+.01;y+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--b)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${minus(y)}</text>`;return o};
+ const xt=()=>{let o='';for(let i=0;i<N;i+=ph?24:12)o+=`<text x="${X(i)}" y="${H-6}" ${i?mid:''}>${tm(i)}</text>`;return o};
+ const zones=()=>C.map((c,i)=>{const a=X(c.s)-3,b=X(c.e)+3,m=Math.max(L+11,Math.min(W-12,(a+b)/2)),on=i===S.sel;return `<rect x="${a}" y="${Tp}" width="${b-a}" height="${H-Tp-B}" fill="var(--band)" ${on?'stroke="var(--red)" stroke-width="1.5"':''}/><circle cx="${m}" cy="15" r="11" fill="var(--red)"/><text x="${m}" y="19.5" ${mid} class="nn">${i+1}</text>`}).join('');
+ const bl=()=>{let d='';for(let i=0;i<N;i++)d+=i?(baseOf(i)!==baseOf(i-1)?`H${X(i)}V`+Y(baseOf(i)):'H'+X(i)):`M${X(0)} `+Y(baseOf(0));return `<path d="${d}" fill="none" stroke="var(--org)" stroke-width="2" stroke-dasharray="6 4"/>`};
+ const pk=()=>C.map(c=>`<circle cx="${X(c.p)}" cy="${Y(c.peak)}" r="4.5" fill="var(--red)" stroke="var(--p)" stroke-width="2"/>`).join('');
+ const cur=`<line id="cur" y1="${Tp}" y2="${H-B}" stroke="var(--m)" visibility="hidden"/>`,col=i=>O[i]?'var(--red)':'var(--blue)';
+ let o='',key=[],desc=DESC[S.lang][k];const ob=['ob',t.obs+' (ms)'],ba=['ba',t.base],ov=['ov',t.over];
+ if(k==='line'||k==='area'){key=[ob,ba];o=grid()+zones()+(k==='area'?`<polygon points="${L},${Y(0)} ${line()} ${W-R},${Y(0)}" fill="var(--blue)" opacity=".28"/>`:'')+bl()+`<polyline fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" points="${line()}"/>`+pk()+xt()}
+ if(k==='step'){key=[ob,ba];o=grid()+zones()+bl()+`<path fill="none" stroke="var(--blue)" stroke-width="2" d="${V.map((v,i)=>i?`H${X(i)}V${Y(v)}`:`M${X(0)} ${Y(v)}`).join('')}"/>`+pk()+xt()}
+ if(k==='bar'){key=[['bx',t.obs+' (ms)'],ov,ba];o=grid()+zones()+V.map((v,i)=>`<rect x="${X(i)-cw/2+.5}" y="${Y(v)}" width="${Math.max(1.5,cw-1.5)}" height="${Y(0)-Y(v)}" fill="${col(i)}"/>`).join('')+bl()+xt()}
+ if(k==='dot'){key=[['do',t.obs+' (ms)'],ov,ba];o=grid()+zones()+bl()+V.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${ph?2.6:4}" fill="${col(i)}"/>`).join('')+xt()}
+ if(k==='diff'){key=[['bx',t.diff+' (ms)'],ov];o=grid()+zones()+dv.map((v,i)=>`<rect x="${X(i)-cw/2+.5}" y="${Math.min(Y(v),Y(0))}" width="${Math.max(1.5,cw-1.5)}" height="${Math.max(1,Math.abs(Y(v)-Y(0)))}" fill="${col(i)}"/>`).join('')+`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--org)" stroke-width="2"/>`+xt()}
+ let cu=0;const cum=V.map((_,i)=>{if(i&&O[i]&&O[i-1])cu+=5;return cu});
+ if(k==='cum'){o=grid()+zones()+`<polygon points="${L},${Y(0)} ${line((_,i)=>cum[i])} ${W-R},${Y(0)}" fill="var(--red)" opacity=".18"/><polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${line((_,i)=>cum[i])}"/><text x="${X(40)}" y="${Tp+28}" ${mid} class="big">${S.lang==='ko'?'모두 '+tot+'분':tot+' min total'}</text>`+xt()}
+ if(k==='range'){key=[['bx',t.obs+' (ms)'],ov];o=grid();for(let j=0;j<7;j++){const s=j*12,e=Math.min(N,s+12),v=V.slice(s,e),mn=Math.min(...v),mx=Math.max(...v),av=v.reduce((a,b)=>a+b)/v.length,x=L+(W-L-R)*(j+.5)/7,w=Math.min(44,(W-L-R)/7*.5),f=O.slice(s,e).some(Boolean)?'var(--red)':'var(--blue)';o+=`<rect x="${x-w/2}" y="${Y(mx)}" width="${w}" height="${Y(mn)-Y(mx)}" rx="4" fill="${f}"/><circle cx="${x}" cy="${Y(av)}" r="4" fill="var(--p)"/><text x="${x}" y="${Y(mx)-7}" ${mid} class="v">${mx}</text><text x="${x}" y="${H-6}" ${mid}>${9+j}${S.lang==='ko'?'시':':00'}</text>`}}
+ if(k==='gauge'){const mr=Math.max(...V.map((v,i)=>v/baseOf(i))),mx=Math.max(3,Math.ceil(mr)),r=Math.min((W-90)/2,H-70),cx=W/2,cy=H-32,P=(q,rr=r)=>{const a=Math.PI*(1-q/mx);return (cx+rr*Math.cos(a)).toFixed(1)+' '+(cy-rr*Math.sin(a)).toFixed(1)},arc=(a,b,c,w)=>`<path d="M${P(a)}A${r} ${r} 0 0 1 ${P(b)}" fill="none" stroke="${c}" stroke-width="${w}"/>`,sw=ph?24:34,[bx,by]=P(1,r+sw/2+8).split(' ');
+  o=arc(0,mx,'var(--b)',sw)+arc(0,Math.min(1,mr),'var(--blue)',sw)+(mr>1?arc(1,mr,'var(--red)',sw):'')+`<path d="M${P(1,r-sw/2-4)}L${P(1,r+sw/2+4)}" stroke="var(--org)" stroke-width="3"/><text x="${bx}" y="${by}" text-anchor="end">${t.base}</text><text x="${cx}" y="${cy-14}" ${mid} style="font-size:${ph?40:56}px;font-weight:700;fill:var(--s)">${mr.toFixed(1)}${t.times}</text><text x="${cx}" y="${cy+12}" ${mid}>${t.peak} ${V[V.reduce((m,v,i)=>v/baseOf(i)>V[m]/baseOf(m)?i:m,0)]}ms</text><text x="${cx-r}" y="${cy+18}" ${mid}>0</text><text x="${cx+r}" y="${cy+18}" ${mid}>${mx}${t.times}</text>`}
+ if(k==='heat'){const M=heatRows(),l=48,cW=(W-l-R)/5,cH=(H-28)/13,cn=M.map(r=>r.filter(q=>q>1).length),b=cn.indexOf(Math.max(...cn));desc=t.heat(tm(b*6),b===12?'15:30':tm(b*6+6),cn[b]);
+  o=DAYS[S.lang].map((d,i)=>`<text x="${l+cW*(i+.5)}" y="16" ${mid} class="v">${d}</text>`).join('')+M.map((r,j)=>`<text x="${l-7}" y="${28+cH*(j+.5)+4}" text-anchor="end">${tm(j*6)}</text>`+r.map((q,i)=>{const p=q>1?Math.min(100,30+(q-1)*55):0;return `<rect x="${l+cW*i+1}" y="${28+cH*j+1}" width="${cW-2}" height="${cH-2}" rx="3" fill="${p?`color-mix(in srgb,var(--red) ${p}%,var(--p))`:'color-mix(in srgb,var(--blue) 13%,var(--p))'}"/><text x="${l+cW*(i+.5)}" y="${28+cH*(j+.5)+4.5}" ${mid} class="${p>(S.theme==='dark'?70:55)?'nn':p?'v':''}">${q.toFixed(1)}</text>`}).join('')).join('')+(cn[b]>1?`<rect x="${l}" y="${28+cH*b}" width="${W-l-R}" height="${cH}" fill="none" stroke="var(--s)" stroke-width="2" rx="3"/>`:'')}
+ if(k==='strip'){key=[['bx in',S.lang==='ko'?'기준 안':'Within baseline'],ov];const l=48,x=i=>l+(W-l-R)*i/N,rh=(H-36)/5;o=D.map((v,d)=>{const cc=find(v),y=rh*d+6,h=rh-12,m=cc.reduce((a,c)=>a+c.d,0);return `<text x="${l-8}" y="${y+h/2+5}" text-anchor="end" class="v">${DAYS[S.lang][d]}</text><rect x="${l}" y="${y}" width="${W-l-R}" height="${h}" rx="4" fill="var(--blue)" opacity=".3"/>`+cc.map(c=>`<rect x="${x(c.s)}" y="${y}" width="${x(c.e+1)-x(c.s)}" height="${h}" rx="2" fill="var(--red)"><title>${c.a}~${c.b}, ${c.x}${t.times}</title></rect>`).join('')}).join('');for(let i=0;i<N;i+=ph?24:12)o+=`<text x="${x(i)}" y="${H-6}" ${i?mid:''}>${tm(i)}</text>`}
+ if(k==='hist'){key=[['bx',S.lang==='ko'?'기준 안':'Within baseline'],ov];const n=11,a=Array(n).fill(0),b=Array(n).fill(0);V.forEach((v,i)=>{const j=Math.max(0,Math.min(n-1,Math.floor((v-200)/50)));O[i]?b[j]++:a[j]++});lo=0;hi=Math.ceil(Math.max(...a.map((q,i)=>q+b[i]))/10)*10+5;const w=(W-16)/n;o=a.map((q,j)=>{const x=8+w*j,s=q+b[j];return `<rect x="${x+1}" y="${Y(q)}" width="${w-2}" height="${Y(0)-Y(q)}" fill="var(--blue)"/><rect x="${x+1}" y="${Y(s)}" width="${w-2}" height="${Math.max(0,Y(q)-Y(s)-(q&&b[j]?1:0))}" fill="var(--red)"/>${s?`<text x="${x+w/2}" y="${Y(s)-6}" ${mid} class="v">${s}${ph?'':t.cntu}</text>`:''}${j%(ph?2:1)?'':`<text x="${x+(ph?0:w/2)}" y="${H-6}" ${ph?(j?mid:''):mid}>${200+j*50}${ph?'':'~'}</text>`}`}).join('')+`<line x1="8" x2="${W-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--b)"/>`}
+ $('key').innerHTML=key.map(([c,n])=>`<span><i class="${c}"></i>${n}</span>`).join('');$('desc').textContent=desc;g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.style.height=H+'px';g.setAttribute('aria-label',CH.find(x=>x[0]===k)[S.lang==='en'?3:2]+'. '+desc);
+ const tb=TIME.includes(k);g.innerHTML=o+(tb?cur:'');g.style.cursor=tb?'crosshair':'default';
+ const at=q=>{const r=g.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.round(((q.clientX-r.left)/r.width*W-L)/(W-L-R)*(N-1))))};
+ g.onpointermove=!tb?null:q=>{const i=at(q),p=$('tip');p.hidden=false;p.innerHTML=`<b>${tm(i)}</b><br>`+(k==='cum'?`${cum[i]}${t.min}`:k==='diff'?`${dv[i]>0?'+':''}${minus(dv[i])}ms`:`${t.obs} ${V[i]}ms<br>${t.base} ${baseOf(i)}ms`);p.style.top=g.offsetTop+44+'px';const x=X(i)+8;p.style.left=(x+p.offsetWidth+14>W?x-p.offsetWidth-14:x+12)+'px';$('cur').setAttribute('x1',X(i));$('cur').setAttribute('x2',X(i));$('cur').setAttribute('visibility','visible')};
+ g.onpointerleave=()=>{$('tip').hidden=true;$('cur')?.setAttribute('visibility','hidden')};
+ g.onclick=!tb?null:q=>{const i=at(q),n=C.findIndex(c=>i>=c.s-1&&i<=c.e+1);if(n>=0&&n!==S.sel){S.sel=n;render()}};}
+document.querySelectorAll('#sizes button').forEach(b=>b.onclick=()=>{S.size=b.dataset.v;S.zoom=false;render()});
+document.querySelectorAll('#themes button').forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;render()});
+$('state').onchange=e=>{S.state=e.target.value;S.sel=null;render()};$('zoom').onclick=()=>{S.zoom=!S.zoom;fit()};
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;fit();draw();fit()}});
+const h=window.claude?.hot;h?.snapshot?.(()=>S);const start=d=>{Object.assign(S,d||{});render();document.fonts?.ready.then(()=>fit())};h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
