@@ -9,7 +9,7 @@ export interface State { sample: string; text: string; cols: Col[]; size: { w: n
 /** 예시 하나를 넣은 처음 상태 */
 export function start(lang: Lang, sample = "ok"): State {
   const make = SAMPLES.find((x) => x.id === sample)!.make, text = make ? make(lang) : lang === "ko" ? "20만 줄은 너무 길어서 글자로 보여 주지 않아요." : "200,000 rows are too long to show as text.";
-  return { sample, text, cols: make ? read(text) : huge(lang), size: { w: 0, h: 0 }, fmt: FMT };
+  return { sample, text, cols: make ? read(text) : huge(lang), size: { w: 0, h: 0 }, fmt: { ...FMT, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" } }; // 바탕은 이 화면을 따른다
 }
 interface Info { kb: number; charts: [string, string][]; themes: [string, string][]; strings: Record<string, Record<string, string>> }
 let kept: Info | null = null;

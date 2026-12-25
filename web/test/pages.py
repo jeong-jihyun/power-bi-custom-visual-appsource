@@ -42,6 +42,23 @@ with sync_playwright() as p:
             g.click("#turn"); g.wait_for_timeout(100); g.reload(); g.wait_for_selector("nav a")
             if g.locator("nav a").first.inner_text() != ("Try" if lang == "ko" else "확인"): bad.append(f"{w} 언어가 남지 않음")
             g.close()
+    # 분위기: 모든 페이지가 같은 상자, 같은 작은 제목, 같은 단추 색을 쓰고, 어두운 화면에서 혼자 하얀 곳이 없어야 한다
+    STYLE = """() => { const c = (e, k) => getComputedStyle(e)[k], one = (a, k) => [...new Set(a.map(e => c(e, k)))], q = s => [...document.querySelectorAll('main ' + s)].filter(e => e.offsetHeight && !e.closest('.sbd'));
+      return { boxes: q('.card, .stage').length + document.querySelectorAll('main .one').length, corner: one(q('.card, .stage'), 'borderRadius'), line: one(q('.card'), 'borderColor'), h2: one(q('h2'), 'fontSize'), pick: one(q('[aria-pressed=true], [aria-current=step], .pri'), 'backgroundColor') }; }"""
+    BRIGHT = "() => [...document.querySelectorAll('main *')].filter(e => { const r = e.getBoundingClientRect(), m = getComputedStyle(e).backgroundColor.match(/[\\d.]+/g).map(Number); return !e.closest('.four') && r.width * r.height > 20000 && (m[3] ?? 1) > .5 && m[0] + m[1] + m[2] > 600; }).map(e => e.className || e.tagName).slice(0, 3)"
+    for scheme in ("light", "dark"):
+        g = b.new_page(viewport={"width": 1200, "height": 900}, locale="ko-KR", color_scheme=scheme); same = {}
+        for path, ko, _ in PAGES:
+            g.goto(url + path); g.wait_for_selector("main h1"); g.wait_for_timeout(700); x = g.evaluate(STYLE)
+            if not x.pop("boxes"): bad.append(f"{scheme} {ko} 상자가 없음")
+            for k, v in x.items():
+                if len(v) > 1 or (v and same.setdefault(k, v[0]) != v[0]): bad.append(f"{scheme} {ko} {k}가 다름 {v} {same.get(k)}")
+            if scheme == "dark":
+                y = g.evaluate(BRIGHT) + (next(f for f in g.frames if "host" in f.url).evaluate("[...document.querySelectorAll('.sbd:not(.dark)')].map(() => '차트')") if path == "/" else [])
+                if y: bad.append(f"어두운 화면 {ko}에 밝은 곳 {y}")
+                if shots and path == "/guide":
+                    for i in range(6): g.screenshot(path=shots / f"guide_{i + 1}.png"); g.click("#gx"); g.wait_for_timeout(150)
+        g.close()
     g = b.new_page(locale="ko-KR")
     for old, new in (("/gallery.html", "/charts"), ("/about.html", "/about"), ("/support.html", "/support"), ("/privacy.html?lang=en", "/privacy"), ("/#install", "/guide"), ("/index.html", "/")):
         g.goto(url + old); g.wait_for_selector("nav a"); now = g.evaluate("location.pathname")

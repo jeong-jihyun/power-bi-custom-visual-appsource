@@ -56,6 +56,5 @@ with sync_playwright() as p:
             path = OUT / lang / f"{i}.png"; raw = pg.screenshot(); im = Image.open(io.BytesIO(raw)).convert("RGB"); im.save(path, optimize=True)
             if path.stat().st_size > 1024 * 1024: im.quantize(256).save(path, optimize=True)
             assert im.size == (1366, 768) and path.stat().st_size <= 1024 * 1024, path
-            im.save(PUB / "img" / f"{lang}-{i}.webp", quality=84)
         print(lang, [round((OUT / lang / f"{i}.png").stat().st_size / 1024) for i in range(1, 6)])
     b.close()
