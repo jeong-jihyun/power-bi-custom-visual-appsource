@@ -26,3 +26,4 @@ jobs:
           python3 web/test/check.py
           python3 web/test/gallery.py
           python3 web/test/charts.py
+          python3 web/test/look.py

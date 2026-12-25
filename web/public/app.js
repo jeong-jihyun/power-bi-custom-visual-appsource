@@ -2,6 +2,7 @@ import { read, SAMPLES } from "./data.js";
 const $ = (i) => document.getElementById(i), frame = $("frame"), ROLES = [["", "쓰지 않음"], ["time", "시간"], ["value", "측정값"], ["baseline", "기준값"], ["group", "구분"], ["size", "크기"]];
 const info = await (await fetch("visual/info.json")).json();
 let cols = [], ready = false, size = { w: 0, h: 0 }, sample = "ok";
+$("tone").append(...info.themes.map(([id, name]) => new Option(name, id)));
 $("chart").append(...info.charts.map(([id, name]) => new Option(name, id)));
 $("file").textContent = `설치 파일 내려받기 (${info.kb}KB)`;
 
@@ -12,7 +13,11 @@ function send() {
   frame.contentWindow.postMessage({
     type: "update", auto: !size.h, locale, contrast: base === "contrast", strings: info.strings[locale], more: used.some((c) => c.values.length >= 30000),
     columns: used.map(({ name, role, values, date, format }) => ({ name, role, values, date, format })),
-    objects: { baseline: { mode: v("mode"), min: v("min"), ...(Number.isFinite(n) && { number: n }) }, view: { theme: base === "contrast" ? "light" : base, lang: pick, chart: v("chart"), rise: !!v("rise") } },
+    edit: v("mode2") === "edit", objects: {
+      baseline: { mode: v("mode"), min: v("min"), ...(Number.isFinite(n) && { number: n }) }, view: { lang: pick, chart: v("chart"), rise: !!v("rise"), title: v("title") },
+      color: { theme: v("tone"), back: base === "contrast" ? "light" : base, own: !!v("own"), value: { solid: { color: v("tint1") } }, base: { solid: { color: v("tint2") } }, over: { solid: { color: v("tint3") } } },
+      shape: { size: v("scale"), line: v("thick") }, show: { hero: !!v("hero"), menu: !!v("menu"), note: !!v("note"), table: !!v("table") },
+    },
   }, "*");
 }
 function list() {
@@ -33,7 +38,7 @@ const chips = () => $("samples").querySelectorAll("button").forEach((b) => b.set
 $("samples").append(...SAMPLES.map(([id, name, make]) => { const b = document.createElement("button"); b.textContent = name; b.dataset.id = id; b.onclick = () => { sample = id; chips(); $("text").value = make(); load($("text").value); }; return b; }));
 document.querySelectorAll("#sizes button").forEach((b) => (b.onclick = () => { size = { w: +b.dataset.w, h: +(b.dataset.h ?? 0) }; shape(); }));
 $("text").oninput = () => { sample = ""; chips(); load($("text").value); };
-for (const i of ["mode", "number", "min", "chart", "rise", "theme", "lang"]) $(i).oninput = () => { $("numbox").hidden = $("mode").value !== "number"; send(); };
+for (const i of ["mode", "number", "min", "chart", "rise", "theme", "lang", "tone", "own", "tint1", "tint2", "tint3", "scale", "thick", "title", "hero", "menu", "note", "table", "mode2"]) $(i).oninput = () => { $("ownbox").hidden = !$("own").value; $("numbox").hidden = $("mode").value !== "number"; send(); };
 addEventListener("message", (e) => {
   if (e.source !== frame.contentWindow) return;
   const m = e.data;
@@ -41,6 +46,9 @@ addEventListener("message", (e) => {
   if (m.type === "height" && !size.h) frame.style.height = m.height + "px";
   if (m.type === "failed") $("err").textContent = "차트를 그리지 못했어요: " + m.why;
   if (m.type === "done") $("err").textContent = "";
+  if (m.type === "save") { // 편집 중에 고른 것이 보고서에 저장되면 서식 창도 따라 바뀐다
+    const at = { view: { chart: "chart" }, color: { theme: "tone", back: "theme" } }; for (const [k, x] of Object.entries(m.properties)) $(at[m.object][k]).value = x; send();
+  }
   if (m.type === "filter") document.body.dataset.filter = m.n;
   if (m.type === "pane") document.body.dataset.pane = m.cards.join(" / ");
 });

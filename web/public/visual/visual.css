@@ -275,7 +275,7 @@
 .sbd .observed {
   fill: none;
   stroke: var(--blue);
-  stroke-width: 2;
+  stroke-width: calc(2px * var(--lw, 1));
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -670,6 +670,31 @@
   stroke: rgba(0, 0, 0, 0.6);
   stroke-width: 2.5px;
   paint-order: stroke;
+}
+.sbd .two.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sbd .only {
+  padding: 12px 14px 0;
+}
+.sbd .chips.two2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.sbd .sw {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 82px;
+  height: 40px;
+  border: 1px solid var(--b2);
+  border-radius: 5px;
+}
+.sbd .sw i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
 }
 .sbd .lack {
   display: grid;

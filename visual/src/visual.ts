@@ -9,6 +9,7 @@ import { parts, sizes } from "./groups";
 import { groupOf, readInput } from "./input";
 import { receive, toTime } from "./receive";
 import { Settings, tidy } from "./settings";
+import { isTheme } from "./themes";
 import "./../style/visual.less";
 
 import DataView = powerbi.DataView;
@@ -62,7 +63,7 @@ export class Visual implements IVisual {
     try {
       const dv = options.dataViews?.[0];
       this.settings = tidy(this.service.populateFormattingSettingsModel(Settings, dv as DataView));
-      const { baseline, view } = this.settings;
+      const { baseline, view, color, shape, show } = this.settings, themeId = String(color.theme.value.value), edit = options.viewMode === powerbi.ViewMode.Edit || options.viewMode === powerbi.ViewMode.InFocusEdit;
       const n = baseline.number.value as number | null | undefined;
       const byNumber = baseline.mode.value.value === "number" && typeof n === "number" && Number.isFinite(n);
       const locale = this.host.locale || "en-US", picked = view.lang.value.value;
@@ -75,7 +76,12 @@ export class Visual implements IVisual {
         onFilter: this.host.hostCapabilities?.allowInteractions === false ? undefined : (r) => this.filter(r),
         width: options.viewport.width, height: options.viewport.height,
         lang: picked === "auto" ? (locale.toLowerCase().startsWith("ko") ? "ko" : "en") : picked as "ko" | "en",
-        theme: view.theme.value.value as "light" | "dark",
+        theme: isTheme(themeId) ? themeId : "base", back: color.back.value.value === "dark" ? "dark" : "light",
+        own: color.own.value ? { value: color.value.value.value, base: color.base.value.value, over: color.over.value.value } : undefined,
+        scale: (Number(shape.size.value.value) || 100) / 100, thick: Number(shape.line.value.value) || 1, title: view.title.value.trim(),
+        show: { hero: show.hero.value, menu: show.menu.value, note: show.note.value, table: show.table.value },
+        // 편집하는 사람이 고르면 보고서에 저장한다. 보는 사람이 고른 것은 그 자리에서만 바뀐다.
+        onSave: edit ? (object, properties) => this.host.persistProperties({ merge: [{ objectName: object, properties, selector: null as unknown as powerbi.data.Selector }] }) : undefined,
         format: makeFormat(data.value?.format, locale),
         min: Number(baseline.min.value.value) || 2, first: String(view.chart.value.value), rise: view.rise.value,
         more: !!dv?.metadata?.segment,

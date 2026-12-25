@@ -11,5 +11,5 @@ mkdirSync(out, { recursive: true });
 writeFileSync(`${out}/signalboard.pbiviz`, bytes);
 writeFileSync(`${out}/visual.js`, inner.content.js);
 writeFileSync(`${out}/visual.css`, inner.content.css);
-writeFileSync(`${out}/info.json`, JSON.stringify({ guid, version, displayName, kb: Math.round(bytes.length / 1024), charts: inner.capabilities.objects.view.properties.chart.type.enumeration.map((x) => [x.value, inner.stringResources["ko-KR"][x.displayNameKey]]), strings: inner.stringResources, capabilities: inner.capabilities }));
+writeFileSync(`${out}/info.json`, JSON.stringify({ guid, version, displayName, kb: Math.round(bytes.length / 1024), themes: inner.capabilities.objects.color.properties.theme.type.enumeration.map((x) => [x.value, inner.stringResources["ko-KR"][x.displayNameKey]]), charts: inner.capabilities.objects.view.properties.chart.type.enumeration.map((x) => [x.value, inner.stringResources["ko-KR"][x.displayNameKey]]), strings: inner.stringResources, capabilities: inner.capabilities }));
 console.log(`${file} ${Math.round(bytes.length / 1024)}KB`);

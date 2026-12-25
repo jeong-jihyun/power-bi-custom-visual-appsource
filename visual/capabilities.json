@@ -153,22 +153,6 @@
     },
     "view": {
       "properties": {
-        "theme": {
-          "type": {
-            "enumeration": [
-              {
-                "value": "light",
-                "displayName": "Light",
-                "displayNameKey": "Light"
-              },
-              {
-                "value": "dark",
-                "displayName": "Dark",
-                "displayNameKey": "Dark"
-              }
-            ]
-          }
-        },
         "lang": {
           "type": {
             "enumeration": [
@@ -755,6 +739,179 @@
           }
         },
         "rise": {
+          "type": {
+            "bool": true
+          }
+        },
+        "title": {
+          "type": {
+            "text": true
+          }
+        }
+      }
+    },
+    "color": {
+      "properties": {
+        "theme": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "base",
+                "displayName": "Default",
+                "displayNameKey": "T_base"
+              },
+              {
+                "value": "lav",
+                "displayName": "Lavender",
+                "displayNameKey": "T_lav"
+              },
+              {
+                "value": "sea",
+                "displayName": "Ocean",
+                "displayNameKey": "T_sea"
+              },
+              {
+                "value": "sand",
+                "displayName": "Sand",
+                "displayNameKey": "T_sand"
+              },
+              {
+                "value": "cvd",
+                "displayName": "Color-blind friendly",
+                "displayNameKey": "T_cvd"
+              },
+              {
+                "value": "high",
+                "displayName": "High contrast",
+                "displayNameKey": "T_high"
+              },
+              {
+                "value": "mono",
+                "displayName": "Black and white print",
+                "displayNameKey": "T_mono"
+              }
+            ]
+          }
+        },
+        "back": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "light",
+                "displayName": "Light",
+                "displayNameKey": "Light"
+              },
+              {
+                "value": "dark",
+                "displayName": "Dark",
+                "displayNameKey": "Dark"
+              }
+            ]
+          }
+        },
+        "own": {
+          "type": {
+            "bool": true
+          }
+        },
+        "value": {
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "base": {
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "over": {
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "shape": {
+      "properties": {
+        "size": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "90",
+                "displayName": "Small",
+                "displayNameKey": "S_90"
+              },
+              {
+                "value": "100",
+                "displayName": "Normal",
+                "displayNameKey": "S_100"
+              },
+              {
+                "value": "115",
+                "displayName": "Large",
+                "displayNameKey": "S_115"
+              },
+              {
+                "value": "130",
+                "displayName": "Extra large",
+                "displayNameKey": "S_130"
+              }
+            ]
+          }
+        },
+        "line": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "0.7",
+                "displayName": "Thin",
+                "displayNameKey": "L_thin"
+              },
+              {
+                "value": "1",
+                "displayName": "Normal",
+                "displayNameKey": "S_100"
+              },
+              {
+                "value": "1.6",
+                "displayName": "Thick",
+                "displayNameKey": "L_thick"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "show": {
+      "properties": {
+        "hero": {
+          "type": {
+            "bool": true
+          }
+        },
+        "menu": {
+          "type": {
+            "bool": true
+          }
+        },
+        "note": {
+          "type": {
+            "bool": true
+          }
+        },
+        "table": {
           "type": {
             "bool": true
           }

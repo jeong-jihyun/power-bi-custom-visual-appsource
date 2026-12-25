@@ -23,10 +23,12 @@ export const niceStep = (span: number, max: number) => STEPS.find((s) => span / 
 /** 정각이나 자정처럼 딱 떨어지는 시각에만 눈금을 둔다 */
 export function timeTicks(from: number, to: number, max: number): number[] {
   if (to <= from) return [from];
-  const step = niceStep(to - from, max);
-  const out: number[] = [];
-  for (let t = day0(from); t <= to; t = step >= D ? day0(t + step + 2 * H) : t + step) if (t >= from) out.push(t);
-  return out.length ? out : [from];
+  const make = (step: number) => { const out: number[] = []; for (let t = day0(from); t <= to; t = step >= D ? day0(t + step + 2 * H) : t + step) if (t >= from) out.push(t); return out; };
+  const step = niceStep(to - from, max), out = make(step);
+  if (out.length > 1) return out;
+  // 눈금이 하나뿐이면 언제부터 언제까지인지 알 수 없으므로 한 단계 촘촘하게 한다
+  const k = STEPS.indexOf(step), more = k > 0 ? make(STEPS[k - 1]) : [];
+  return more.length > 1 ? more : out.length ? out : [from];
 }
 /** 하루 안이면 시각만, 여러 날이면 날짜도, 해가 바뀌면 연도도 적는다 */
 export function timeLabel(from: number, to: number) {

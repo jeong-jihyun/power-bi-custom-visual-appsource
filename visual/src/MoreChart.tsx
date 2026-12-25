@@ -20,10 +20,11 @@ function draw(id: string, d: Data, w: number, h: number, mini: boolean, sel = -1
   const pen = new Pen(d, w, h, mini); pen.sel = sel;
   try { (DEF.get(id)?.draw ?? BASIC[id])(pen); return pen; } catch { return null; }
 }
-function Shapes({ pen }: { pen: Pen }) {
+const LINES = /blue|red|--h/;
+function Shapes({ pen, thick = 1 }: { pen: Pen; thick?: number }) {
   return <>{pen.nodes.map((n, i) => (n.tag === "text"
     ? <text key={i} x={n.x} y={n.y} textAnchor={n.anchor} className={n.cls || undefined} style={n.sw ? { fontSize: n.sw } : undefined}>{n.s}</text>
-    : <path key={i} d={n.d} strokeDasharray={n.dash} strokeLinejoin="round" strokeLinecap={n.dash ? "butt" : "round"} style={{ fill: n.fill ?? "none", stroke: n.stroke ?? "none", strokeWidth: n.sw, opacity: n.op }} />))}</>;
+    : <path key={i} d={n.d} strokeDasharray={n.dash} strokeLinejoin="round" strokeLinecap={n.dash ? "butt" : "round"} style={{ fill: n.fill ?? "none", stroke: n.stroke ?? "none", strokeWidth: n.sw && !n.fill && LINES.test(n.stroke ?? "") ? n.sw * thick : n.sw, opacity: n.op }} />))}</>;
 }
 
 /** 기본 6종의 작은 그림. 큰 그림은 Chart.tsx가 그린다. */
@@ -41,8 +42,8 @@ export const Thumb = memo(function Thumb({ id, data }: { id: string; data: Data 
   return <svg viewBox="0 0 96 56" aria-hidden="true">{pen ? <Shapes pen={pen} /> : <path d="M40 28h16" style={{ stroke: "var(--b2)", strokeWidth: 2 }} />}</svg>;
 });
 
-interface Props { id: string; data: Data; width: number; height: number; compact?: boolean; selected: number; onSelect: (i: number) => void; t: T; label: string }
-export function MoreChart({ id, data, width: w, height: h, compact, selected, onSelect, t, label }: Props) {
+interface Props { id: string; data: Data; width: number; height: number; compact?: boolean; /** 설명 글을 숨긴다 */ plain?: boolean; thick: number; selected: number; onSelect: (i: number) => void; t: T; label: string }
+export function MoreChart({ id, data, width: w, height: h, compact, plain, thick, selected, onSelect, t, label }: Props) {
   const [at, setAt] = useState<number | null>(null);
   const lack = missing(DEF.get(id)!.need, data), pen = useMemo(() => (lack ? null : draw(id, data, w, h, false, selected)), [lack, id, data, w, h, selected]);
   const tips: Tip[] = useMemo(() => {
@@ -53,7 +54,7 @@ export function MoreChart({ id, data, width: w, height: h, compact, selected, on
   if (!pen) return <div className="lack" style={{ minHeight: h }} data-kind={id}><p>{lack ? t.lack[lack] : t.broken}</p></div>;
 
   const near = (e: PointerEvent<SVGSVGElement>): number | null => {
-    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) * w) / (r.width || w), y = ((e.clientY - r.top) * h) / (r.height || h);
     if (pen.hover) { // 시간 순서라 반씩 줄여 찾는다
       let a = 0, b = tips.length - 1;
       while (b - a > 1) { const m = (a + b) >> 1; if (tips[m].x < x) a = m; else b = m; }
@@ -81,12 +82,12 @@ export function MoreChart({ id, data, width: w, height: h, compact, selected, on
   return (
     <div className="plot" tabIndex={0} role="group" aria-label={`${label} ${tips.length ? t.keys : ""}`} onKeyDown={keys} onBlur={() => setAt(null)}>
       <svg width={w} height={h} aria-hidden="true" data-kind={id} onPointerMove={(e) => setAt(near(e))} onPointerDown={press} onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}>
-        <Shapes pen={pen} />
+        <Shapes pen={pen} thick={thick} />
         {q && pen.hover && <line x1={q.x} x2={q.x} y1={pen.t} y2={h - pen.b} className="cross" />}
         {q && !pen.hover && (q.box ? <rect x={q.box[0]} y={q.box[1]} width={q.box[2] - q.box[0]} height={q.box[3] - q.box[1]} className="mark" /> : <circle cx={q.x} cy={q.y} r="7" className="mark" />)}
       </svg>
       {pen.legend.length > 0 && !compact && <ul className="key">{pen.legend.map(([n, c]) => <li key={n}><i className="sq" style={{ background: c }} />{n}</li>)}</ul>}
-      {pen.note && !compact && <p className="desc">{pen.note.trim()}</p>}
+      {pen.note && !compact && !plain && <p className="desc">{pen.note.trim()}</p>}
       {q && <div className="tip" style={{ top: Math.max(4, Math.min(h - 96, pen.hover ? pen.t : q.y - 40)), ...(q.x > w / 2 ? { right: w - q.x + 14 } : { left: q.x + 14 }) }} aria-live="polite"><b>{q.s[0]}</b>{q.s.slice(1).map((s) => <p key={s}>{s}</p>)}</div>}
     </div>
   );

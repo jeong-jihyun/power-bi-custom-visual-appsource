@@ -11,6 +11,7 @@ function host(o) {
   return {
     locale: o.locale, eventService: { renderingStarted() {}, renderingFinished: () => send({ type: "done" }), renderingFailed: (_, why) => send({ type: "failed", why }) },
     hostCapabilities: { allowInteractions: true },
+    persistProperties: (c) => c.merge.forEach((x) => send({ type: "save", object: x.objectName, properties: x.properties })),
     createSelectionManager: () => ({ showContextMenu: () => Promise.resolve(), registerOnSelectCallback() {}, select: (ids) => (send({ type: "filter", n: ids.length }), Promise.resolve(ids)), clear: () => (send({ type: "filter", n: 0 }), Promise.resolve()) }),
     createSelectionIdBuilder: () => { const id = {}, b = { withCategory: (_, i) => ((id.row = i), b), withSeries: (_, v) => ((id.series = v.source.groupName), b), createSelectionId: () => id }; return b; },
     createLocalizationManager: () => ({ getDisplayName: (k) => strings[k] ?? k }),
@@ -31,7 +32,7 @@ function view(o) {
 function measure() {
   if (!last?.auto || !innerWidth) return;
   const el = box.firstElementChild; if (!el) return;
-  const end = el.lastElementChild.getBoundingClientRect().bottom + el.scrollTop + parseFloat(getComputedStyle(el).paddingBottom);
+  const z = el.getBoundingClientRect().width / el.offsetWidth || 1, end = el.lastElementChild.getBoundingClientRect().bottom + (el.scrollTop + parseFloat(getComputedStyle(el).paddingBottom)) * z;
   send({ type: "height", height: Math.ceil(end) });
 }
 function draw() {
@@ -41,7 +42,7 @@ function draw() {
     visual?.it.destroy(); strings = last.strings;
     visual = { made: make, it: Object.values(powerbi.visuals.plugins)[0].create({ element: box, host: host(last) }) };
   }
-  visual.it.update({ type: 2, dataViews: view(last), viewport: { width: innerWidth, height: last.auto ? 900 : innerHeight } });
+  visual.it.update({ type: 2, viewMode: last.edit ? 1 : 0, dataViews: view(last), viewport: { width: innerWidth, height: last.auto ? 900 : innerHeight } });
   const pane = visual.it.getFormattingModel();
   send({ type: "pane", cards: pane.cards.map((c) => c.displayName + ": " + c.groups.flatMap((g) => g.slices.map((s) => s.displayName)).join(", ")) });
   measure();

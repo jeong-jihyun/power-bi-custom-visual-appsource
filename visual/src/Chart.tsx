@@ -79,7 +79,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
   const count = bk ? bk.list.length : points.length, slot = bk ? pw / count : 0, BX = (i: number) => left + slot * (i + 0.5);
   const move = (i: number) => setAt(Math.max(0, Math.min(count - 1, i)));
   const near = (e: PointerEvent<SVGSVGElement>) => {
-    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) * w) / (r.width || w);
     if (bk) return Math.floor((x - left) / slot);
     let a = 0, b = points.length - 1;
     while (b - a > 1) { const m = (a + b) >> 1; if (X(points[m].t) < x) a = m; else b = m; }
@@ -88,7 +88,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
   const press = (e: PointerEvent<SVGSVGElement>) => {
     move(near(e));
     if (bk) return;
-    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) * w) / (r.width || w);
     let hit = -1, best = 14;
     found.intervals.forEach((q, i) => { const d = Math.max(X(q.from) - x, x - X(q.to), 0); if (d < best) { best = d; hit = i; } });
     if (hit >= 0) onSelect(hit);
@@ -119,7 +119,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
         {!bk && plan.xt.map((x) => { const s = name.tick(x, plan.step), half = textW(s, 12) / 2; return <text key={x} x={Math.max(half, Math.min(w - half, X(x)))} y={h - 7} textAnchor="middle">{s}</text>; })}
         {(p || i >= 0) && <line x1={px} x2={px} y1={top} y2={top + ph} className="cross" />}{p && p.v !== null && <circle cx={px} cy={Y(p.v)} r="5" className="dot ring" />}
       </svg>
-      {bk && !compact && <p className="desc">{caption(bk.step)}</p>}
+      {bk && !compact && caption(bk.step) && <p className="desc">{caption(bk.step)}</p>}
       {i >= 0 && (
         <div className="tip" style={{ top, ...(px > w / 2 ? { right: w - px + 12 } : { left: px + 12 }) }} aria-live="polite">
           <b>{p ? name.full(p.t) : span(name.full, bk!.at(i), bk!.at(i + 1))}</b>{tip.map(([k, v]) => <p key={k}><span>{k}</span><strong>{v}</strong></p>)}
