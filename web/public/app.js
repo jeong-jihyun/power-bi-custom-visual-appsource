@@ -52,7 +52,7 @@ function go() {
   views.forEach((v) => (v.hidden = v.dataset.view !== id));
   document.querySelectorAll("nav a").forEach((a) => { const on = a.hash === "#" + id; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   // 시안은 들어올 때 새로 연다. 숨은 채로 두면 폭을 0으로 재서 잘못 그린다.
-  $("plan").replaceChildren(...(id === "plan" ? [mockup()] : []));
+  $("mockup").replaceChildren(...(id === "plan" ? [mockup()] : []));
   scrollTo(0, 0);
 }
 function mockup() {
