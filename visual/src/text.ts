@@ -11,7 +11,7 @@ export const TEXT = {
     over: "기준을 넘은 측정", overN: (n: string, p: string) => `${n}개 (${p})`, noBase: "기준값이 없어요. 기준값 칸에 항목을 넣거나, 서식에서 숫자로 정해 주세요. 임의로 만들지 않아요.",
     items: "받은 항목", time: "시간", value: "측정값", baseline: "기준값", none: "없음", ex: "예: ", byNumber: "숫자로 정한 기준",
     fixed: "데이터를 이렇게 정리했어요", sorted: "시간 순서로 다시 놓았어요", dup: (n: string) => `같은 시각 ${n}개는 마지막 값을 썼어요`, noTime: (n: string) => `시각이 없는 ${n}개는 뺐어요`, empty: (n: string) => `빈 값 ${n}개는 선을 잇지 않았어요`,
-    more: (n: string) => `데이터가 많아 처음 받은 ${n}개만 보여 줘요.`,
+    more: (n: string) => `데이터가 많아 처음 받은 ${n}개만 보여 줘요. 보고서에서 기간을 줄이면 모두 볼 수 있어요.`, loading: (n: string) => `데이터를 더 받고 있어요. 지금까지 ${n}개예요.`,
     table: "숫자를 표로 보기", first: (n: string) => `처음 ${n}개만 보여 줘요. 전체는 ‘받은 표 복사’로 가져갈 수 있어요.`, blank: "값 없음",
     keys: "좌우 화살표 키로 값을 볼 수 있어요.", summary: (n: string, lo: string, hi: string) => `측정 ${n}개, 최저 ${lo}, 최고 ${hi}.`,
     // 2단계: 구간
@@ -44,7 +44,7 @@ export const TEXT = {
     over: "Above baseline", overN: (n: string, p: string) => `${n} (${p})`, noBase: "No baseline. Add a field to Baseline or set a number under Format. We never make one up.",
     items: "Fields received", time: "Time", value: "Value", baseline: "Baseline", none: "None", ex: "e.g. ", byNumber: "Set as a number",
     fixed: "How the data was tidied", sorted: "Put back in time order", dup: (n: string) => `${n} repeated times: kept the last value`, noTime: (n: string) => `${n} rows without a time were left out`, empty: (n: string) => `${n} blanks are shown as gaps`,
-    more: (n: string) => `Too much data to show. Only the first ${n} rows are used.`,
+    more: (n: string) => `Too much data to show. Only the first ${n} rows are used. Shorten the date range to see all of it.`, loading: (n: string) => `Loading more data. ${n} rows so far.`,
     table: "View as table", first: (n: string) => `First ${n} rows. Use “Copy data as table” for all of them.`, blank: "Blank",
     keys: "Use the left and right arrow keys to read values.", summary: (n: string, lo: string, hi: string) => `${n} samples, lowest ${lo}, highest ${hi}.`,
     // 2단계: 구간

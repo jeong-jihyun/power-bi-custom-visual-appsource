@@ -1,4 +1,4 @@
-import { read, SAMPLES } from "./data.js";
+import { huge, read, SAMPLES } from "./data.js";
 const $ = (i) => document.getElementById(i), frame = $("frame"), ROLES = [["", "쓰지 않음"], ["time", "시간"], ["value", "측정값"], ["baseline", "기준값"], ["group", "구분"], ["size", "크기"]];
 const info = await (await fetch("visual/info.json")).json();
 let cols = [], ready = false, size = { w: 0, h: 0 }, sample = "ok";
@@ -11,7 +11,7 @@ function send() {
   const v = (i) => $(i).value, pick = v("lang"), n = parseFloat(v("number")), used = cols.filter((c) => c.role), base = v("theme");
   const locale = navigator.language.toLowerCase().startsWith("ko") ? "ko-KR" : "en-US";
   frame.contentWindow.postMessage({
-    type: "update", auto: !size.h, locale, contrast: base === "contrast", strings: info.strings[locale], more: used.some((c) => c.values.length >= 30000),
+    type: "update", auto: !size.h, locale, contrast: base === "contrast", strings: info.strings[locale],
     columns: used.map(({ name, role, values, date, format }) => ({ name, role, values, date, format })),
     edit: v("mode2") === "edit", objects: {
       baseline: { mode: v("mode"), min: v("min"), ...(Number.isFinite(n) && { number: n }) }, view: { lang: pick, chart: v("chart"), rise: !!v("rise"), title: v("title") },
@@ -35,7 +35,7 @@ function shape() {
   frame.style.width = size.w ? size.w + "px" : "100%"; if (size.h) frame.style.height = size.h + "px"; send();
 }
 const chips = () => $("samples").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === sample));
-$("samples").append(...SAMPLES.map(([id, name, make]) => { const b = document.createElement("button"); b.textContent = name; b.dataset.id = id; b.onclick = () => { sample = id; chips(); $("text").value = make(); load($("text").value); }; return b; }));
+$("samples").append(...SAMPLES.map(([id, name, make]) => { const b = document.createElement("button"); b.textContent = name; b.dataset.id = id; b.onclick = () => { sample = id; chips(); if (!make) { $("text").value = "20만 줄은 너무 길어서 글자로 보여 주지 않아요."; cols = huge(); list(); send(); return; } $("text").value = make(); load($("text").value); }; return b; }));
 document.querySelectorAll("#sizes button").forEach((b) => (b.onclick = () => { size = { w: +b.dataset.w, h: +(b.dataset.h ?? 0) }; shape(); }));
 $("text").oninput = () => { sample = ""; chips(); load($("text").value); };
 for (const i of ["mode", "number", "min", "chart", "rise", "theme", "lang", "tone", "own", "tint1", "tint2", "tint3", "scale", "thick", "title", "hero", "menu", "note", "table", "mode2"]) $(i).oninput = () => { $("ownbox").hidden = !$("own").value; $("numbox").hidden = $("mode").value !== "number"; send(); };

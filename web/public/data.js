@@ -17,10 +17,16 @@ export const SAMPLES = [
   ["month", "한 달치", month],
   ["shops", "지점별", shops],
   ["big", "3만 개", big],
+  ["huge", "20만 개", null],
   ["few", "3개뿐", () => table(HEAD, [0, 1, 2].map((i) => [at(i), V[i], B[i]]))],
   ["year", "연도만 있음", () => table(["연도", "매출"], [[2022, 120], [2023, 180], [2024, 150], [2025, 210], [2026, 260]])],
   ["empty", "비어 있음", () => ""],
 ];
+/** 글자로 옮기면 너무 커서 바로 넣는 큰 데이터. 5분마다 20만 번 잰 것(약 2년)으로 가정한다. */
+export function huge() {
+  const n = 200000, t0 = Date.UTC(2025, 0, 1), at = Array.from({ length: n }, (_, i) => new Date(t0 + i * 300000)), v = at.map((_, i) => Math.round(260 + Math.sin(i / 288 * 6.28) * 40 + Math.sin(i * 1.7) * 14 + (i % 9973 > 9960 ? 300 : 0)));
+  return [{ name: HEAD[0], kind: "date", date: true, role: "time", values: at.map((d) => [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), 0]), sample: "2025-01-01 00:00" }, { name: HEAD[1], kind: "number", role: "value", values: v, sample: String(v[0]), format: '#,0" ms"' }, { name: HEAD[2], kind: "number", role: "baseline", values: v.map(() => 380), sample: "380", format: '#,0" ms"' }];
+}
 const time = (s) => {
   const h = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s); if (h) return +h[1] < 24 && +h[2] < 60 ? [1899, 11, 30, +h[1], +h[2], +(h[3] ?? 0)] : null;
   const d = /^(\d{4})[-/.]\s?(\d{1,2})[-/.]\s?(\d{1,2})\.?(?:[T ]\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(s); if (!d) return null;

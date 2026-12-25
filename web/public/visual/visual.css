@@ -336,7 +336,7 @@
   border: 1px solid var(--b2);
   border-radius: 5px;
   font-size: 13px;
-  white-space: nowrap;
+  width: max-content;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
 }
 .sbd .tip p {
@@ -616,8 +616,8 @@
   gap: 6px;
 }
 .sbd .chips button {
-  min-height: 40px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 11px;
   border: 1px solid var(--b);
   border-radius: 5px;
   background: none;

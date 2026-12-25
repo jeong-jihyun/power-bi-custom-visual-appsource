@@ -4,13 +4,15 @@
 <script>window.powerbi = {};</script><script src="visual/visual.js"></script>
 <script>
 // 파워BI가 차트에 건네주는 것을 흉내 낸다. 차트 코드는 설치 파일에 든 그대로다.
-let visual, last, strings = {};
+// 파워BI처럼 3만 줄씩 나눠 주고, 차트가 더 달라고 하면 이어서 준다
+const WINDOW = 30000; let visual, last, strings = {}, given = WINDOW, asked;
 const send = (m) => parent.postMessage(m, "*"), box = document.getElementById("v");
 const color = (v) => ({ value: v });
 function host(o) {
   return {
     locale: o.locale, eventService: { renderingStarted() {}, renderingFinished: () => send({ type: "done" }), renderingFailed: (_, why) => send({ type: "failed", why }) },
     hostCapabilities: { allowInteractions: true },
+    fetchMoreData: () => { given += WINDOW; clearTimeout(asked); asked = setTimeout(() => draw(1), 30); return true; },
     persistProperties: (c) => c.merge.forEach((x) => send({ type: "save", object: x.objectName, properties: x.properties })),
     createSelectionManager: () => ({ showContextMenu: () => Promise.resolve(), registerOnSelectCallback() {}, select: (ids) => (send({ type: "filter", n: ids.length }), Promise.resolve(ids)), clear: () => (send({ type: "filter", n: 0 }), Promise.resolve()) }),
     createSelectionIdBuilder: () => { const id = {}, b = { withCategory: (_, i) => ((id.row = i), b), withSeries: (_, v) => ((id.series = v.source.groupName), b), createSelectionId: () => id }; return b; },
@@ -19,7 +21,8 @@ function host(o) {
   };
 }
 function view(o) {
-  const cols = o.columns.map((c) => ({ source: { displayName: c.name, format: c.format, roles: { [c.role]: true } }, values: c.date ? c.values.map((t) => (t === null ? null : new Date(...t))) : c.values }));
+  if (o !== view.o) { view.o = o; view.dates = o.columns.map((c) => (c.date ? c.values.map((t) => (t === null ? null : new Date(...t))) : c.values)); }
+  const cols = o.columns.map((c, i) => ({ source: { displayName: c.name, format: c.format, roles: { [c.role]: true } }, values: view.dates[i] }));
   const by = (r) => cols.filter((c) => c.source.roles[r]);
   const g = by("group")[0], t = by("time")[0];
   if (g && t) { // 파워BI처럼 시각은 한 번씩만, 값은 구분마다 한 열씩 만든다
@@ -27,7 +30,8 @@ function view(o) {
     const all = [...new Set(g.values)], values = all.flatMap((name) => ["value", "baseline", "size"].flatMap((r) => by(r)).map((c) => { const out = Array(times.length).fill(null); g.values.forEach((x, i) => { if (x === name) out[at.get(key(t.values[i]))] = c.values[i]; }); return { source: { ...c.source, groupName: name }, values: out }; }));
     return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects }, categorical: { categories: [{ source: t.source, values: times }], values: Object.assign(values, { source: g.source }) } }];
   }
-  return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: o.more ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline"), ...by("size")] } }];
+  const total = cols[0]?.values.length ?? 0; if (total > given) cols.forEach((c) => (c.values = c.values.slice(0, given)));
+  return [{ metadata: { columns: cols.map((c) => c.source), objects: o.objects, segment: total > given ? {} : undefined }, categorical: { categories: by("time").length ? by("time") : undefined, values: [...by("value"), ...by("baseline"), ...by("size")] } }];
 }
 function measure() {
   if (!last?.auto || !innerWidth) return;
@@ -35,19 +39,19 @@ function measure() {
   const z = el.getBoundingClientRect().width / el.offsetWidth || 1, end = el.lastElementChild.getBoundingClientRect().bottom + (el.scrollTop + parseFloat(getComputedStyle(el).paddingBottom)) * z;
   send({ type: "height", height: Math.ceil(end) });
 }
-function draw() {
+function draw(append) {
   if (!last || !innerWidth) return; // 다른 메뉴를 보는 동안에는 그리지 않는다
   const make = JSON.stringify([last.locale, last.contrast]);
   if (!visual || visual.made !== make) {
     visual?.it.destroy(); strings = last.strings;
     visual = { made: make, it: Object.values(powerbi.visuals.plugins)[0].create({ element: box, host: host(last) }) };
   }
-  visual.it.update({ type: 2, viewMode: last.edit ? 1 : 0, dataViews: view(last), viewport: { width: innerWidth, height: last.auto ? 900 : innerHeight } });
+  visual.it.update({ type: 2, operationKind: append === 1 ? 1 : 0, viewMode: last.edit ? 1 : 0, dataViews: view(last), viewport: { width: innerWidth, height: last.auto ? 900 : innerHeight } });
   const pane = visual.it.getFormattingModel();
   send({ type: "pane", cards: pane.cards.map((c) => c.displayName + ": " + c.groups.flatMap((g) => g.slices.map((s) => s.displayName)).join(", ")) });
   measure();
 }
-addEventListener("message", (e) => { if (e.source === parent && e.data?.type === "update") { last = e.data; draw(); } });
-addEventListener("resize", draw); addEventListener("toggle", measure, true); addEventListener("click", () => setTimeout(measure, 60));
+addEventListener("message", (e) => { if (e.source === parent && e.data?.type === "update") { const key = (m) => m?.columns.map((c) => [c.name, c.role, c.values.length, c.values[0]]).join(); if (key(e.data) !== key(last)) given = WINDOW; last = e.data; clearTimeout(asked); draw(); } });
+addEventListener("resize", () => draw()); addEventListener("toggle", measure, true); addEventListener("click", () => setTimeout(measure, 60));
 send({ type: "ready" });
 </script></body></html>

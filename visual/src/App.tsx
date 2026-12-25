@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { KINDS, TimeChart, type Kind } from "./Chart";
 import { MoreChart, missing, Thumb } from "./MoreChart";
 import { DEF, MORE, type Group } from "./more";
-import { Data } from "./pen";
+import { Data, light } from "./pen";
 import { span, timeLabel } from "./draw";
 import { find, type Interval } from "./find";
 import { merge, type Part } from "./groups";
@@ -25,7 +25,7 @@ export interface AppProps {
   /** 몇 번 연속 넘어야 구간으로 볼지, 처음 보일 차트, 오르는 신호를 보일지 */
   min: number; first: string; rise: boolean;
   /** 파워BI가 다 보내지 못한 데이터가 남아 있음 */
-  more?: boolean;
+  more?: boolean; /** 파워BI에서 나머지를 더 받고 있음 */ loading?: boolean;
 }
 const NONE: Part[] = [];
 const ROWS = 100, LIST = 30;
@@ -45,7 +45,7 @@ async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
-export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size: onlySize, onFilter, cleared = 0, width: fullW, height: fullH, lang, theme: theme0, back: back0, own, scale, thick, title, show, onSave, format, contrast, more, min, first, rise }: AppProps) {
+export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size: onlySize, onFilter, cleared = 0, width: fullW, height: fullH, lang, theme: theme0, back: back0, own, scale, thick, title, show, onSave, format, contrast, more, loading, min, first, rise }: AppProps) {
   const t = TEXT[lang], n = (x: number) => x.toLocaleString(lang === "ko" ? "ko-KR" : "en-US");
   // 크기를 키우면 그만큼 좁은 화면으로 보고 배치한 뒤 통째로 늘린다. 그래서 글자가 겹치거나 잘리지 않는다.
   const width = Math.floor(fullW / scale), height = Math.floor(fullH / scale);
@@ -79,6 +79,7 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
     return parts.slice(0, 2).join(" ") || t.once;
   };
   const shape = useMemo(() => (status === "ready" ? new Data({ points, found, hasBase, format, ko: lang === "ko", lasting, size: amount, parts: parts.length ? parts.flatMap((p, i) => (p.data.count ? [{ name: p.name, points: p.data.points, found: finds[i], size: p.size }] : [])) : undefined }) : null)!, [points, found, hasBase, format, lang, status, amount, parts, finds]);
+  const small = useMemo(() => shape && light(shape), [shape]);
   const root = `sbd ${size} ${theme}${contrast ? " contrast" : ""}${tiny ? " tiny" : ""}`;
 
   const chooser = parts.length > 0 && <label className="see"><span>{t.see(groupName ?? "")}</span><select value={now} onChange={(e) => { if (filtered) onFilter?.(null); setSee(e.target.value); }}>{parts.map((p, i) => <option key={p.name} value={"=" + p.name}>{p.name}{t.cnt(finds[i].intervals.length)}</option>)}{parts.length > 1 && <><option value="+">{t.sumAll}</option><option value="~">{t.avgAll}</option></>}</select></label>;
@@ -138,6 +139,7 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
         <dl className="card facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </section>}
       {filtered && cur && <p className="note filter"><span>{t.filtering(at(cur))}</span><button className="btn" onClick={release}>{t.unfilter}</button></p>}
+      {loading && <p className="note" role="status">{t.loading(n(points.length + fixed.duplicated + fixed.noTime))}</p>}
       {more && <p className="note">{t.more(n(points.length + fixed.duplicated + fixed.noTime))}</p>}
       <div className={show.menu ? "two" : "two one"}>
         <section className="card pre">
@@ -153,7 +155,7 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
           </details>}
         </section>
         {show.menu && <section className="card">
-          <div className="tabset" role="tablist">{(["iv", "ch", "co", "da"] as Tab[]).map((k) => <button key={k} role="tab" data-tab={k} aria-selected={tab === k} onClick={() => setTab(k)}>{t.tabs[k]}{k === "da" && notes.length > 0 && <i className="pip" />}</button>)}</div>
+          <div className="tabset" role="tablist" onKeyDown={(e) => { const all: Tab[] = ["iv", "ch", "co", "da"], d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const k = all[(all.indexOf(tab) + d + 4) % 4]; setTab(k); (e.currentTarget.querySelector(`[data-tab=${k}]`) as HTMLElement | null)?.focus(); }}>{(["iv", "ch", "co", "da"] as Tab[]).map((k) => <button key={k} role="tab" tabIndex={tab === k ? 0 : -1} data-tab={k} aria-selected={tab === k} onClick={() => setTab(k)}>{t.tabs[k]}{k === "da" && notes.length > 0 && <i className="pip" />}</button>)}</div>
           {tab === "iv" && <div className="panel">
             {!hasBase ? <p className="empty">{t.noBase}</p> : !cur ? <p className="empty">{t.noIv}</p> : <>
               <div className="picks">{listed.map((i) => { const q = intervals[i]; return <button key={q.from} className="pick" aria-pressed={i === sel} onClick={() => (filtered && i === sel ? release() : select(i))}><span className="tile">{i + 1}</span><span><b>{at(q)}</b><small>{lasting(q.ms)}, {t.det[2]} {format(q.peak)}</small></span><strong>{short(q)}</strong></button>; })}</div>
@@ -166,7 +168,7 @@ export function App({ data: only, parts = NONE, groupName, fixed: byNumber, size
             <input className="find" type="search" value={word} onChange={(e) => setWord(e.target.value)} placeholder={t.search} aria-label={t.search} />
             <div className="chips">{(["all", ...GROUPS] as const).map((g) => <button key={g} data-group={g} aria-pressed={!word.trim() && g === group} onClick={() => { setGroup(g); setWord(""); }}>{g === "all" ? t.all : t.groups[g]} {count2(g)}</button>)}</div>
             {!shown.length && <p className="empty">{t.noChart}</p>}
-            <div className="kinds">{shown.map((k) => <button key={k} data-chart={k} title={nameOf(k)[1]} aria-pressed={k === kind} className={DEF.has(k) && missing(DEF.get(k)!.need, shape) ? "off" : undefined} onClick={() => choose(k)}><Thumb id={k} data={shape} />{nameOf(k)[0]}</button>)}</div>
+            <div className="kinds">{shown.map((k) => <button key={k} data-chart={k} title={nameOf(k)[1]} aria-pressed={k === kind} className={DEF.has(k) && missing(DEF.get(k)!.need, shape) ? "off" : undefined} onClick={() => choose(k)}><Thumb id={k} data={small} />{nameOf(k)[0]}</button>)}</div>
           </div>}
           {tab === "co" && <div className="panel">
             {contrast ? <p className="empty">{t.byWindows}</p> : <>

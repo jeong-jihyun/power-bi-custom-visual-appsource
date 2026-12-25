@@ -114,6 +114,19 @@ export class Data {
   }
 }
 
+/** 목록의 작은 그림에 쓸 줄인 데이터. 높고 낮은 점은 남겨 모양이 같아 보인다. */
+export function light(d: Data): Data {
+  const less = (points: Point[], found: Found) => {
+    const keep = new Set(thin(points, 400)), at = points.flatMap((p, i) => (keep.has(p) ? [i] : []));
+    return { points: at.map((i) => points[i]), found: { ...found, inside: Uint8Array.from(at, (i) => found.inside[i]) } };
+  };
+  const { points, found, parts } = d.i;
+  if (points.length <= 1600 && !parts?.some((p) => p.points.length > 1600)) return d;
+  const out = new Data({ ...d.i, ...less(points, found), parts: parts?.map((p) => ({ ...p, ...less(p.points, p.found) })) });
+  if (!out.cycle !== !d.cycle || out.byRatio !== d.byRatio) return d; // 줄이면 그릴 수 있는 차트가 달라지는 데이터는 그대로 쓴다
+  return out;
+}
+
 export class Pen {
   nodes: Node[] = []; tips: Tip[] = []; legend: [string, string][] = []; note = ""; hover = false; X: (t: number) => number = () => 0;
   /** 고른 구간 */ sel = -1;
@@ -162,6 +175,8 @@ export class Pen {
   }
   /** 원 둘레의 이름표. 왼쪽 것은 왼쪽으로, 오른쪽 것은 오른쪽으로 뻗는다. */
   around(r: number, a: number, s: string) { const p = polar(this.cx, this.cy, r, a), k = Math.sin(a); this.text(p[0], p[1] + 4, s, k > 0.25 ? "start" : k < -0.25 ? "end" : "middle"); }
+  /** 측정값 하나를 가리키면 시각과 값을 보여 준다. 너무 많으면 고르게 뽑는다. */
+  hints(a: P[], at: (p: P) => XY, n = 400) { if (this.mini) return; const s = Math.max(1, a.length / n); for (let k = 0; k < a.length; k += s) { const p = a[Math.floor(k)], q = at(p); this.tip(q[0], q[1], [this.d.name.full(p.t), this.fmt(p.v)]); } }
   tip(x: number, y: number, s: string[], box?: [number, number, number, number], iv?: number) { if (!this.mini) this.tips.push({ x, y, s, box, iv }); }
 
   // 축
@@ -238,7 +253,7 @@ export class Pen {
   }
   /** 값마다 얼마나 몰려 있는지. 3만 개도 빠르게 하려고 칸에 담은 뒤 고르게 편다. */
   density(a: number[], lo: number, hi: number, n = 60): XY[] {
-    const k = 200, bin = R(k).map(() => 0), s = (hi - lo || 1) / k, h = Math.max(s * 2, 1.06 * Math.min(sd(a), (qt(up(a), 0.75) - qt(up(a), 0.25)) / 1.34 || sd(a)) * a.length ** -0.2);
+    const k = 200, bin = R(k).map(() => 0), s = (hi - lo || 1) / k, z = up(a), h = Math.max(s * 2, 1.06 * Math.min(sd(a), (qt(z, 0.75) - qt(z, 0.25)) / 1.34 || sd(a)) * a.length ** -0.2);
     for (const v of a) bin[Math.max(0, Math.min(k - 1, Math.floor((v - lo) / s)))]++;
     return R(n + 1).map((i) => { const v = lo + ((hi - lo) * i) / n; return [v, sum(bin.map((q, j) => (q ? q * Math.exp(-(((v - lo - (j + 0.5) * s) / h) ** 2) / 2) : 0)))] as XY; });
   }

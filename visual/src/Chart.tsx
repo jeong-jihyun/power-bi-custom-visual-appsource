@@ -121,7 +121,7 @@ export function TimeChart({ kind, points, found, hasBase, selected, onSelect, wi
       </svg>
       {bk && !compact && caption(bk.step) && <p className="desc">{caption(bk.step)}</p>}
       {i >= 0 && (
-        <div className="tip" style={{ top, ...(px > w / 2 ? { right: w - px + 12 } : { left: px + 12 }) }} aria-live="polite">
+        <div className="tip" style={{ top, ...(px > w / 2 ? { right: w - px + 12, maxWidth: Math.max(110, px - 14) } : { left: px + 12, maxWidth: Math.max(110, w - px - 14) }) }} aria-live="polite">
           <b>{p ? name.full(p.t) : span(name.full, bk!.at(i), bk!.at(i + 1))}</b>{tip.map(([k, v]) => <p key={k}><span>{k}</span><strong>{v}</strong></p>)}
         </div>
       )}

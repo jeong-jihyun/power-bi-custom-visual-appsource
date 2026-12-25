@@ -5,9 +5,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import { valueFormatter } from "powerbi-visuals-utils-formattingutils";
 import { App, type Contrast } from "./App";
-import { parts, sizes } from "./groups";
-import { groupOf, readInput } from "./input";
-import { receive, toTime } from "./receive";
+import { parts, sizes, type Part } from "./groups";
+import { groupOf, readInput, sameInput } from "./input";
+import { receive, toTime, type Input, type Received } from "./receive";
 import { Settings, tidy } from "./settings";
 import { isTheme } from "./themes";
 import "./../style/visual.less";
@@ -25,6 +25,9 @@ export function makeFormat(format: string | undefined, locale: string): (n: numb
   return (n) => f.format(n);
 }
 
+/** 한 번에 3만 줄씩, 모두 이만큼까지 더 받는다. 구분이 있으면 줄 수에 구분 수를 곱해서 센다. */
+export const MOST = 150000;
+
 export class Visual implements IVisual {
   private host: IVisualHost;
   private root: Root;
@@ -33,6 +36,8 @@ export class Visual implements IVisual {
   private settings = new Settings();
   private last?: VisualUpdateOptions;
   private cleared = 0;
+  /** 마지막으로 계산한 것. 같은 데이터가 다시 오면 그대로 쓴다. */
+  private kept?: { input: Input; /** 이어 받으면 같은 묶음이 길어질 수 있어 줄 수도 기억한다 */ rows: number; fixed: number | null; locale: string; data: Received; groups?: Part[]; size?: Map<number, number>; format: (n: number) => string };
 
   constructor(options?: VisualConstructorOptions) {
     if (!options) throw new Error("options");
@@ -69,10 +74,17 @@ export class Visual implements IVisual {
       const locale = this.host.locale || "en-US", picked = view.lang.value.value;
       const p = this.host.colorPalette as powerbi.extensibility.ISandboxExtendedColorPalette;
       const contrast: Contrast | undefined = p?.isHighContrast ? { fg: p.foreground.value, bg: p.background.value, pick: p.foregroundSelected.value } : undefined;
-      const input = readInput(dv), fixed = byNumber ? n : null, data = receive(input, fixed), groups = input.series ? parts(input, fixed) : undefined;
+      const input = readInput(dv), fixed = byNumber ? n : null;
+      const rows = input.time?.values.length ?? 0;
+      if (!this.kept || this.kept.rows !== rows || this.kept.fixed !== fixed || this.kept.locale !== locale || !sameInput(this.kept.input, input)) {
+        const data = receive(input, fixed);
+        this.kept = { input, rows, fixed, locale, data, groups: input.series ? parts(input, fixed) : undefined, size: sizes(input.time, input.size), format: makeFormat(data.value?.format, locale) };
+      }
+      const { data, groups, size, format } = this.kept;
+      const got = (input.time?.values.length ?? 0) * Math.max(1, input.series?.length ?? 1), left = !!dv?.metadata?.segment, loading = left && got < MOST && this.host.fetchMoreData(true);
       // 파워BI가 다 그렸는지 알 수 있게 바로 그린다
       flushSync(() => this.root.render(createElement(App, {
-        data, contrast, fixed, parts: groups, groupName: input.group, size: sizes(input.time, input.size), cleared: this.cleared,
+        data, contrast, fixed, parts: groups, groupName: input.group, size, cleared: this.cleared,
         onFilter: this.host.hostCapabilities?.allowInteractions === false ? undefined : (r) => this.filter(r),
         width: options.viewport.width, height: options.viewport.height,
         lang: picked === "auto" ? (locale.toLowerCase().startsWith("ko") ? "ko" : "en") : picked as "ko" | "en",
@@ -82,9 +94,9 @@ export class Visual implements IVisual {
         show: { hero: show.hero.value, menu: show.menu.value, note: show.note.value, table: show.table.value },
         // 편집하는 사람이 고르면 보고서에 저장한다. 보는 사람이 고른 것은 그 자리에서만 바뀐다.
         onSave: edit ? (object, properties) => this.host.persistProperties({ merge: [{ objectName: object, properties, selector: null as unknown as powerbi.data.Selector }] }) : undefined,
-        format: makeFormat(data.value?.format, locale),
+        format,
         min: Number(baseline.min.value.value) || 2, first: String(view.chart.value.value), rise: view.rise.value,
-        more: !!dv?.metadata?.segment,
+        more: left && !loading, loading,
       })));
       this.host.eventService.renderingFinished(options);
     } catch (e) {

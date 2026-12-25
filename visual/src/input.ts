@@ -23,3 +23,16 @@ export function readInput(dv?: powerbi.DataView): Input {
   if (by.size) { input.group = values!.source!.displayName; input.series = [...by.values()]; const one = input.series.find((x) => x.value); input.value = one?.value; input.baseline = one?.baseline; }
   return input;
 }
+
+const eq = (a?: Column, b?: Column): boolean => {
+  if (!a || !b || a.values === b.values) return a?.name === b?.name && a?.format === b?.format && a?.values === b?.values;
+  if (a.name !== b.name || a.format !== b.format || a.values.length !== b.values.length) return false;
+  for (let i = 0; i < a.values.length; i++) { const x = a.values[i], y = b.values[i]; if (x !== y && !(x instanceof Date && y instanceof Date && x.getTime() === y.getTime())) return false; }
+  return true;
+};
+/** 두 번 받은 데이터가 같은지. 크기나 서식만 바꿔도 파워BI는 같은 데이터를 다시 건네준다. */
+export function sameInput(a: Input, b: Input): boolean {
+  const one = (x: Pick<Input, "value" | "baseline" | "size">, y: Pick<Input, "value" | "baseline" | "size">) => eq(x.value, y.value) && eq(x.baseline, y.baseline) && eq(x.size, y.size);
+  if (a.group !== b.group || a.series?.length !== b.series?.length || !eq(a.time, b.time)) return false;
+  return a.series ? a.series.every((s, i) => s.name === b.series![i].name && one(s, b.series![i])) : one(a, b);
+}
