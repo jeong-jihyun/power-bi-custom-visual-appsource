@@ -1,4 +1,4 @@
-name: 1단계 시험
+name: 차트 시험
 on:
   push: { branches: [main], paths: ["visual/**", "web/**", ".github/workflows/check.yml"] }
   workflow_dispatch:
